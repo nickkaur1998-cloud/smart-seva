@@ -73,6 +73,11 @@ SUPABASE_KEY = os.environ.get(
     os.environ.get("SUPABASE_PUBLISHABLE_KEY", "")
 ).strip()
 
+# Payments are deactivated. The Stripe code below is kept in place so it can be
+# switched back on by setting PAYMENTS_ENABLED = True (and configuring Stripe).
+# While False, Paath requests work without any payment.
+PAYMENTS_ENABLED = False
+
 # Stripe is optional: with no STRIPE_SECRET_KEY, Paath requests work as before
 # (no payment). Keep these only in the server's environment.
 STRIPE_SECRET_KEY = os.environ.get("STRIPE_SECRET_KEY", "").strip()
@@ -88,7 +93,8 @@ PAYMENT_HOLD_MINUTES = 35  # unpaid Paath requests release their slot after this
 
 
 def stripe_enabled():
-    return bool(stripe and STRIPE_SECRET_KEY)
+    # Single switch for all payment behaviour: every payment path checks this.
+    return PAYMENTS_ENABLED and bool(stripe and STRIPE_SECRET_KEY)
 
 
 def paath_charge_breakdown(price):
@@ -2150,6 +2156,9 @@ def paath():
         if own_payment in ("expired", "refunded") or unpaid_expired:
             own_status = None
             own_payment = None
+        if not stripe_enabled() and own_payment == "unpaid":
+            # Payments are off: a leftover unpaid request is just a pending request.
+            own_payment = None
 
         signups_open = paath_signups_open(slot)
 
@@ -2157,7 +2166,7 @@ def paath():
             action = '<span class="success">✓ Sponsorship approved</span>'
         elif own_status == "pending" and own_payment == "unpaid" and not signups_open:
             action = '<span class="warning">Payment not completed · signups are closed</span>'
-        elif own_status == "pending" and own_payment == "unpaid":
+        elif own_status == "pending" and own_payment == "unpaid" and stripe_enabled():
             action = f'''
                 <span class="warning">Payment not completed</span>
                 <form method="POST" action="/paath/signup/{slot["id"]}">
