@@ -1,4 +1,6 @@
 Flask>=3.0,<4.0
+Flask-Cors>=5.0,<7.0
+reportlab
 psycopg[binary]>=3.2,<4.0
 gunicorn>=22.0,<24.0
 qrcode

@@ -21,6 +21,12 @@ export type StoredSession = {
   user: UserProfile;
 };
 
+export type SignUpResult = {
+  session: AuthSession | null;
+  user: UserProfile;
+  confirmation_required: boolean;
+};
+
 export type SevaOpportunity = {
   id: number;
   title: string;
@@ -32,6 +38,12 @@ export type SevaOpportunity = {
   signed_up: boolean;
   signup_count: number;
   max_volunteers: number;
+};
+
+export type SevaSignup = {
+  id: number;
+  seva_id: number;
+  status: 'pending' | 'waiting';
 };
 
 type ApiResponse<T> = {
@@ -88,22 +100,61 @@ function isAuthSession(value: unknown): value is AuthSession {
     typeof session.access_token === 'string' &&
     typeof session.refresh_token === 'string' &&
     session.access_token.length > 0 &&
-    session.refresh_token.length > 0
+    session.refresh_token.length > 0 &&
+    (session.expires_in === null || typeof session.expires_in === 'number') &&
+    (session.token_type === null || typeof session.token_type === 'string')
+  );
+}
+
+function isUserProfile(value: unknown): value is UserProfile {
+  if (typeof value !== 'object' || value === null) return false;
+  const user = value as Partial<UserProfile>;
+  return (
+    typeof user.id === 'string' &&
+    typeof user.name === 'string' &&
+    typeof user.email === 'string' &&
+    typeof user.role === 'string'
   );
 }
 
 export async function signIn(email: string, password: string): Promise<StoredSession> {
-  const { data } = await request<{ session: AuthSession; user: UserProfile }>(
-    '/api/auth/login',
-    {
-      method: 'POST',
-      body: JSON.stringify({ email: email.trim(), password }),
-    },
-  );
-  if (!isAuthSession(data.session) || !data.user?.id) {
-    throw new Error('The API returned an invalid sign-in response.');
+  const { data } = await request<{
+    session: AuthSession;
+    user: UserProfile;
+  }>('/api/auth/login', {
+    method: 'POST',
+    body: JSON.stringify({ email: email.trim(), password }),
+  });
+  if (!isAuthSession(data?.session) || !isUserProfile(data?.user)) {
+    throw new Error('Sign-in response was missing a valid session or user profile.');
   }
   return { session: data.session, user: data.user };
+}
+
+export async function signUp(
+  name: string,
+  email: string,
+  password: string,
+  goalHours = 40,
+): Promise<SignUpResult> {
+  const { data } = await request<SignUpResult>('/api/auth/signup', {
+    method: 'POST',
+    body: JSON.stringify({
+      name: name.trim(),
+      email: email.trim(),
+      password,
+      goal_hours: goalHours,
+    }),
+  });
+  if (
+    !data ||
+    !(data.session === null || isAuthSession(data.session)) ||
+    !isUserProfile(data.user) ||
+    typeof data.confirmation_required !== 'boolean'
+  ) {
+    throw new Error('Sign-up response was missing a valid user profile.');
+  }
+  return data;
 }
 
 export async function saveSession(session: StoredSession) {
@@ -121,12 +172,9 @@ export async function readStoredSession(): Promise<StoredSession | null> {
       'session' in parsed &&
       'user' in parsed &&
       isAuthSession(parsed.session) &&
-      typeof parsed.user === 'object' &&
-      parsed.user !== null &&
-      'id' in parsed.user &&
-      typeof parsed.user.id === 'string'
+      isUserProfile(parsed.user)
     ) {
-      return parsed as StoredSession;
+      return { session: parsed.session, user: parsed.user };
     }
   } catch {
     await SecureStore.deleteItemAsync(SESSION_KEY);
@@ -145,34 +193,70 @@ async function refreshSession(current: StoredSession): Promise<StoredSession> {
     method: 'POST',
     body: JSON.stringify({ refresh_token: current.session.refresh_token }),
   });
-  if (!isAuthSession(data.session)) {
+  if (!isAuthSession(data?.session)) {
     throw new Error('The API returned an invalid refreshed session.');
   }
   return { ...current, session: data.session };
 }
 
-export async function loadSeva(
+async function authenticatedRequest<T>(
   current: StoredSession,
-): Promise<{ opportunities: SevaOpportunity[]; session: StoredSession }> {
+  path: string,
+  options: RequestInit = {},
+): Promise<{ data: T; session: StoredSession }> {
   let activeSession = current;
-  let response: ApiResponse<SevaOpportunity[]>;
-  try {
-    response = await request<SevaOpportunity[]>('/api/seva', {
-      headers: { Authorization: `Bearer ${activeSession.session.access_token}` },
+  const send = () =>
+    request<T>(path, {
+      ...options,
+      headers: {
+        ...options.headers,
+        Authorization: `Bearer ${activeSession.session.access_token}`,
+      },
     });
+  let response: ApiResponse<T>;
+  try {
+    response = await send();
   } catch (reason) {
     if (!(reason instanceof Error) || !('status' in reason) || reason.status !== 401) {
       throw reason;
     }
     activeSession = await refreshSession(current);
     await saveSession(activeSession);
-    response = await request<SevaOpportunity[]>('/api/seva', {
-      headers: { Authorization: `Bearer ${activeSession.session.access_token}` },
-    });
-  }
-  if (!Array.isArray(response.data)) {
-    throw new Error('The API returned an invalid seva list.');
+    response = await send();
   }
   await saveSession(activeSession);
-  return { opportunities: response.data, session: activeSession };
+  return { data: response.data, session: activeSession };
+}
+
+export async function loadSeva(
+  current: StoredSession,
+): Promise<{ opportunities: SevaOpportunity[]; session: StoredSession }> {
+  const { data, session } = await authenticatedRequest<SevaOpportunity[]>(
+    current,
+    '/api/mobile/seva',
+  );
+  if (!Array.isArray(data)) {
+    throw new Error('The API returned an invalid seva list.');
+  }
+  return { opportunities: data, session };
+}
+
+export async function submitSevaSignup(
+  current: StoredSession,
+  sevaId: number,
+): Promise<{ signup: SevaSignup; session: StoredSession }> {
+  const { data, session } = await authenticatedRequest<{ signup: SevaSignup }>(
+    current,
+    `/api/mobile/seva/${sevaId}/signup`,
+    { method: 'POST' },
+  );
+  if (
+    !data?.signup ||
+    typeof data.signup.id !== 'number' ||
+    data.signup.seva_id !== sevaId ||
+    !['pending', 'waiting'].includes(data.signup.status)
+  ) {
+    throw new Error('The API returned an invalid seva signup.');
+  }
+  return { signup: data.signup, session };
 }

@@ -1,20 +1,40 @@
-# Smart Seva API
+# Smart Seva Flask app and mobile API
 
-This Flask API reuses the existing Supabase Auth and seva data model for the
-React Native client. It exposes:
+`backend/app.py` loads the original Flask application from `legacy_python/app.py`
+and serves its existing browser routes and root `static/` assets. The legacy
+Python files are not copied, rewritten, or patched. Their Supabase Auth,
+Postgres, input validation, and seva helpers are reused by the mobile JSON API.
 
-- `GET /health` — Render health check
-- `POST /api/auth/login` — email/password sign-in; returns an access token,
-  refresh token, and public user profile
-- `POST /api/auth/refresh` — refreshes a Supabase session
-- `GET /api/me` — current profile (Bearer token required)
-- `GET /api/seva` — seva opportunities (Bearer token required)
+## Routes
+
+The original browser routes remain registered, including `/`, `/login`,
+`/register`, `/seva`, `/signup/<id>`, and the existing cookie-authenticated
+`/api/seva`.
+
+The mobile app uses these bearer-token JSON routes:
+
+- `POST /api/auth/login` — JSON `{ "email": "...", "password": "..." }`.
+  Returns `{ "session": { "access_token", "refresh_token", "expires_in",
+  "token_type" }, "user": { "id", "name", "email", "role" } }`.
+- `POST /api/auth/signup` — JSON `{ "name", "email", "password",
+  "goal_hours" }`. Returns the same profile plus `session` (nullable) and
+  `confirmation_required`.
+- `POST /api/auth/refresh` — JSON `{ "refresh_token": "..." }`; returns the
+  refreshed session object.
+- `GET /api/me` — current profile; requires `Authorization: Bearer <token>`.
+- `GET /api/mobile/seva` — seva opportunity array; requires a bearer token.
+- `POST /api/mobile/seva/<id>/signup` — submit a signup; returns
+  `{ "signup": { "id", "seva_id", "status" } }`, where status is `pending` or
+  `waiting`.
+- `GET /health` — Render health check.
+
+`/api/seva` remains the original browser endpoint so existing web sessions keep
+working. Mobile clients should use `/api/mobile/seva`.
 
 ## Run locally
 
-1. Copy `.env.example` to `.env` and set the Supabase project URL, anon or
-   publishable key, and PostgreSQL connection string. Never put a service-role
-   key in the mobile app or expose it to clients.
+1. Copy `.env.example` to `.env` and set `SUPABASE_URL`,
+   `SUPABASE_ANON_KEY`, and `SUPABASE_DB_URL`.
 2. From this directory, install dependencies and run:
 
    ```powershell
@@ -22,12 +42,15 @@ React Native client. It exposes:
    python -m gunicorn app:app
    ```
 
-The local API listens on `http://127.0.0.1:8000` with Gunicorn. For a physical
-phone, use the computer's LAN IP in the mobile app's `EXPO_PUBLIC_API_URL`.
+The API listens on `http://127.0.0.1:8000`. Configure
+`MOBILE_CORS_ORIGINS` as a comma-separated origin allowlist when browser-based
+clients need cross-origin access. Its default `*` is suitable for native
+React Native requests, which do not enforce browser CORS.
 
 ## Deploy on Render
 
 Create a Python web service with **Root Directory** `backend`, **Build Command**
-`pip install -r requirements.txt`, and **Start Command** `gunicorn app:app`.
-Set `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `SUPABASE_DB_URL` as Render
-environment variables. Set `/health` as the health check path.
+`pip install -r requirements.txt`, **Start Command** `gunicorn app:app`, and
+health check path `/health`. Set `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and
+`SUPABASE_DB_URL` as Render environment variables. Keep any Supabase
+service-role key server-side only; it is not needed by the mobile API.
