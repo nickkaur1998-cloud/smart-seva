@@ -9,18 +9,16 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: backend
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - name: Install dependencies
-        run: pip install -r requirements.txt
+        run: pip install -r backend/requirements.txt
       - name: Compile application
-        run: python -m compileall -q app.py smart_seva_validation.py
+        run: python -m compileall -q backend/app.py backend/smart_seva_validation.py
       - name: Run validation regression tests
-        run: python -m unittest discover -s tests -v
-
+        env:
+          PYTHONPATH: .
+        run: python -m unittest discover -s backend/tests -v
