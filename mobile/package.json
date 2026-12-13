@@ -13,8 +13,8 @@
   "devDependencies": {
     "@types/react": "~~18.3.12",
     "eslint": "^9.0.0",
-    "eslint-config-expo": "~58.0.4",
-    "typescript": "~6.0.3"
+    "eslint-config-expo": "~8.0.1",
+    "typescript": "^5.3.3"
   },
   "scripts": {
     "start": "expo start",
