@@ -193,6 +193,93 @@ class MobileApiTests(unittest.TestCase):
         response = self.client.get("/api/mobile/seva")
         self.assertEqual(response.status_code, 401)
 
+    @patch.object(api, "get_bearer_profile")
+    def test_mobile_page_renders_safe_legacy_content_and_form_fields(self, bearer_profile):
+        bearer_profile.return_value = ({"id": "user-1", "role": "student"}, None)
+        markup = (
+            "<main><section class='card'><h1>Seva</h1>"
+            "<form method='POST' action='/signup/12'>"
+            "<input type='hidden' name='csrf_token' value='secret'>"
+            "<label>Message<input name='message' required></label>"
+            "<button>Join</button></form><script>alert('no')</script></section></main>"
+        )
+        with patch.dict(api.app.view_functions, {"seva": lambda: markup}):
+            response = self.client.get(
+                "/api/mobile/page",
+                query_string={"path": "/seva"},
+                headers={"Authorization": "Bearer access-token"},
+            )
+
+        self.assertEqual(response.status_code, 200)
+        content = response.get_json()["content"]
+        self.assertEqual(content[0]["tag"], "section")
+        self.assertEqual(content[0]["children"][0]["children"], ["Seva"])
+        form = content[0]["children"][1]
+        self.assertEqual(form["attrs"]["action"], "/signup/12")
+        self.assertNotIn("csrf_token", str(content))
+        self.assertNotIn("alert", str(content))
+
+    @patch.object(api, "get_bearer_profile")
+    def test_mobile_action_uses_legacy_form_handler_and_csrf_context(self, bearer_profile):
+        bearer_profile.return_value = ({"id": "user-1", "role": "admin"}, None)
+
+        def fake_create_seva():
+            self.assertEqual(api.request.form["title"], "Kitchen")
+            self.assertEqual(
+                api.request.form["csrf_token"],
+                api.session["csrf_token"],
+            )
+            self.assertEqual(api.session["user_id"], "user-1")
+            return api.legacy.redirect("/admin/seva")
+
+        with patch.dict(api.app.view_functions, {"create_seva": fake_create_seva}):
+            response = self.client.post(
+                "/api/mobile/action",
+                json={
+                    "action": "/admin/create-seva",
+                    "fields": {"title": "Kitchen"},
+                },
+                headers={"Authorization": "Bearer access-token"},
+            )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.get_json(), {"ok": True, "redirect": "/admin/seva"})
+
+    @patch.object(api, "get_bearer_profile")
+    def test_mobile_action_rejects_non_action_legacy_routes(self, bearer_profile):
+        bearer_profile.return_value = ({"id": "user-1", "role": "admin"}, None)
+        response = self.client.post(
+            "/api/mobile/action",
+            json={"action": "/admin", "fields": {}},
+            headers={"Authorization": "Bearer access-token"},
+        )
+        self.assertEqual(response.status_code, 404)
+
+    @patch.object(api, "get_bearer_profile")
+    def test_mobile_page_exposes_seva_bot_form_for_students(self, bearer_profile):
+        bearer_profile.return_value = ({"id": "user-1", "role": "student"}, None)
+        response = self.client.get(
+            "/api/mobile/page",
+            query_string={"path": "/seva-bot"},
+            headers={"Authorization": "Bearer access-token"},
+        )
+        self.assertEqual(response.status_code, 200)
+        form = response.get_json()["content"][2]
+        self.assertEqual(form["attrs"], {"action": "/seva-bot", "method": "post"})
+
+    @patch.object(api, "get_bearer_profile")
+    def test_mobile_page_returns_legacy_qr_image(self, bearer_profile):
+        bearer_profile.return_value = ({"id": "user-1", "role": "student"}, None)
+        image = api.app.response_class(b"png-bytes", mimetype="image/png")
+        with patch.dict(api.app.view_functions, {"qr_code": lambda: image}):
+            response = self.client.get(
+                "/api/mobile/page",
+                query_string={"path": "/qr-code"},
+                headers={"Authorization": "Bearer access-token"},
+            )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.get_json()["image_base64"], "cG5nLWJ5dGVz")
+
     @patch.object(api.legacy, "supabase_auth_request")
     def test_signup_rejects_out_of_range_goal_before_contacting_supabase(self, auth_request):
         response = self.client.post(

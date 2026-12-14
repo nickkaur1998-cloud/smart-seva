@@ -46,6 +46,28 @@ export type SevaSignup = {
   status: 'pending' | 'waiting';
 };
 
+export type MobileMarkupNode = string | {
+  tag: string;
+  attrs: Record<string, string>;
+  children: MobileMarkupNode[];
+};
+
+export type MobilePage = {
+  path: string;
+  title: string;
+  content?: MobileMarkupNode[];
+  image_base64?: string;
+  redirect?: string;
+  external_url?: string;
+};
+
+export type MobileActionResult = {
+  ok?: boolean;
+  redirect?: string;
+  external_url?: string;
+  result?: unknown;
+};
+
 type ApiResponse<T> = {
   data: T;
   status: number;
@@ -259,4 +281,55 @@ export async function submitSevaSignup(
     throw new Error('The API returned an invalid seva signup.');
   }
   return { signup: data.signup, session };
+}
+
+export async function loadLegacyPage(
+  current: StoredSession,
+  path: string,
+  fields: Record<string, string | string[]> = {},
+): Promise<{ page: MobilePage; session: StoredSession }> {
+  const query = new URLSearchParams({ path });
+  for (const [key, value] of Object.entries(fields)) {
+    if (Array.isArray(value)) {
+      for (const item of value) query.append(key, item);
+    } else {
+      query.set(key, value);
+    }
+  }
+  const { data, session } = await authenticatedRequest<MobilePage>(
+    current,
+    `/api/mobile/page?${query.toString()}`,
+  );
+  if (
+    !data ||
+    (typeof data.path !== 'string' &&
+      typeof data.redirect !== 'string' &&
+      typeof data.external_url !== 'string') ||
+    (!Array.isArray(data.content) &&
+      typeof data.image_base64 !== 'string' &&
+      typeof data.redirect !== 'string' &&
+      typeof data.external_url !== 'string')
+  ) {
+    throw new Error('The API returned an invalid mobile page.');
+  }
+  return { page: data, session };
+}
+
+export async function submitLegacyAction(
+  current: StoredSession,
+  action: string,
+  fields: Record<string, string | string[]> = {},
+): Promise<{ result: MobileActionResult; session: StoredSession }> {
+  const { data, session } = await authenticatedRequest<MobileActionResult>(
+    current,
+    '/api/mobile/action',
+    {
+      method: 'POST',
+      body: JSON.stringify({ action, fields }),
+    },
+  );
+  if (!data || (data.ok !== undefined && typeof data.ok !== 'boolean')) {
+    throw new Error('The API returned an invalid action response.');
+  }
+  return { result: data, session };
 }

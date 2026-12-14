@@ -26,6 +26,12 @@ The mobile app uses these bearer-token JSON routes:
 - `POST /api/mobile/seva/<id>/signup` — submit a signup; returns
   `{ "signup": { "id", "seva_id", "status" } }`, where status is `pending` or
   `waiting`.
+- `GET /api/mobile/page?path=/...` — render an allowlisted legacy page as
+  sanitized JSON content and form metadata for the React Native client.
+- `POST /api/mobile/action` — JSON `{ "action": "/legacy/action",
+  "fields": { ... } }`; dispatches only allowlisted legacy form handlers, which
+  retain their original validation and role checks. Seva Bot requests use this
+  endpoint as well.
 - `GET /health` — Render health check.
 
 `/api/seva` remains the original browser endpoint so existing web sessions keep

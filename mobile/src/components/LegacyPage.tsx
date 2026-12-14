@@ -1,0 +1,489 @@
+import { useState } from 'react';
+import {
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
+import type { MobileMarkupNode } from '../api';
+
+type Fields = Record<string, string | string[]>;
+type Props = {
+  content: MobileMarkupNode[];
+  path: string;
+  fontScale: number;
+  translated: boolean;
+  onNavigate: (path: string) => void;
+  onSubmit: (action: string, method: string, fields: Fields) => Promise<void>;
+};
+
+type RenderContext = {
+  fields: Fields;
+  setField: (name: string, value: string | string[]) => void;
+  submit: () => void;
+  onNavigate: (path: string) => void;
+  fontScale: number;
+  translated: boolean;
+};
+
+export function LegacyPage({ content, path, fontScale, translated, onNavigate, onSubmit }: Props) {
+  return (
+    <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      {content.map((node, index) => (
+        <PageNode
+          key={`${path}-${index}`}
+          node={node}
+          fontScale={fontScale}
+          onNavigate={onNavigate}
+          onSubmit={onSubmit}
+          translated={translated}
+        />
+      ))}
+    </ScrollView>
+  );
+}
+
+function PageNode({
+  node,
+  fontScale,
+  onNavigate,
+  onSubmit,
+  translated,
+}: {
+  node: MobileMarkupNode;
+  fontScale: number;
+  onNavigate: Props['onNavigate'];
+  onSubmit: Props['onSubmit'];
+  translated: boolean;
+}) {
+  return (
+    <RenderNode
+      context={{
+        fields: {},
+        setField: () => undefined,
+        submit: () => undefined,
+        onNavigate,
+        fontScale,
+        translated,
+      }}
+      node={node}
+      onSubmit={onSubmit}
+    />
+  );
+}
+
+function RenderNode({
+  node,
+  context,
+  onSubmit,
+}: {
+  node: MobileMarkupNode;
+  context: RenderContext;
+  onSubmit: Props['onSubmit'];
+}) {
+  if (typeof node === 'string') {
+    return (
+      <Text style={[styles.body, { fontSize: 14 * context.fontScale }]}>
+        {translateText(node, context.translated)}
+      </Text>
+    );
+  }
+  const { tag, attrs, children } = node;
+  const childNodes = children.map((child, index) => (
+    <RenderNode
+      context={context}
+      key={`${tag}-${index}`}
+      node={child}
+      onSubmit={onSubmit}
+    />
+  ));
+  if (tag === 'form') {
+    return (
+      <MobileForm attrs={attrs} context={context} onSubmit={onSubmit}>
+        {children}
+      </MobileForm>
+    );
+  }
+  if (tag === 'input' || tag === 'textarea') {
+    return <FieldInput attrs={attrs} context={context} multiline={tag === 'textarea'} />;
+  }
+  if (tag === 'select') {
+    return (
+      <SelectInput attrs={attrs} context={context}>
+        {children}
+      </SelectInput>
+    );
+  }
+  if (tag === 'button') {
+    if ((attrs.type || 'submit').toLowerCase() === 'button') {
+      return (
+        <Text style={[styles.muted, { fontSize: 13 * context.fontScale }]}>
+          {translateText(children.map((child) => flattenText(child)).join(''), context.translated)}
+        </Text>
+      );
+    }
+    return (
+      <Pressable onPress={context.submit} style={({ pressed }) => [styles.button, pressed && styles.pressed]}>
+        <Text style={[styles.buttonText, { fontSize: 13 * context.fontScale }]}>
+          {translateText(children.map((child) => flattenText(child)).join('').trim() || 'Submit', context.translated)}
+        </Text>
+      </Pressable>
+    );
+  }
+  if (tag === 'a') {
+    const href = attrs.href || '';
+    return (
+      <Text
+        onPress={() => {
+          if (href.startsWith('/') && !href.startsWith('//')) context.onNavigate(href);
+        }}
+        style={[styles.link, { fontSize: 14 * context.fontScale }]}
+      >
+        {translateText(children.map((child) => flattenText(child)).join(''), context.translated)}
+      </Text>
+    );
+  }
+  if (['h1', 'h2', 'h3', 'h4'].includes(tag)) {
+    return (
+      <Text
+        style={[
+          tag === 'h1' ? styles.heading : styles.subheading,
+          { fontSize: (tag === 'h1' ? 26 : 18) * context.fontScale },
+        ]}
+      >
+        {childNodes}
+      </Text>
+    );
+  }
+  if (['p', 'span', 'strong', 'em', 'small', 'code', 'th', 'td', 'li'].includes(tag)) {
+    return (
+      <Text style={[tag === 'small' ? styles.muted : styles.body, { fontSize: (tag === 'small' ? 13 : 14) * context.fontScale }]}>
+        {childNodes}
+      </Text>
+    );
+  }
+  if (tag === 'label') {
+    return <View style={styles.label}>{childNodes}</View>;
+  }
+  if (tag === 'br' || tag === 'hr') return <View style={styles.divider} />;
+  if (tag === 'tr') return <View style={styles.tableRow}>{childNodes}</View>;
+  if (tag === 'option') return null;
+
+  const isCard = (attrs.class || '').split(/\s+/).includes('card');
+  return <View style={isCard ? styles.card : styles.section}>{childNodes}</View>;
+}
+
+function MobileForm({
+  attrs,
+  children,
+  context: parentContext,
+  onSubmit,
+}: {
+  attrs: Record<string, string>;
+  children: MobileMarkupNode[];
+  context: RenderContext;
+  onSubmit: Props['onSubmit'];
+}) {
+  const [fields, setFields] = useState<Fields>(() => initialFormFields(children));
+  const context: RenderContext = {
+    fields,
+    setField: (name, value) => setFields((current) => ({ ...current, [name]: value })),
+    submit: () => {
+      void onSubmit(attrs.action || '', attrs.method || 'get', fields);
+    },
+    onNavigate: parentContext.onNavigate,
+    fontScale: parentContext.fontScale,
+    translated: parentContext.translated,
+  };
+  return (
+    <View style={styles.form}>
+      {children.map((child, index) => (
+        <RenderNode context={context} key={`form-${index}`} node={child} onSubmit={onSubmit} />
+      ))}
+    </View>
+  );
+}
+
+function initialFormFields(nodes: MobileMarkupNode[]): Fields {
+  const fields: Fields = {};
+  const visit = (node: MobileMarkupNode) => {
+    if (typeof node === 'string') return;
+    const { tag, attrs, children } = node;
+    const name = attrs.name;
+    const type = (attrs.type || 'text').toLowerCase();
+    if (tag === 'input' && name && type !== 'hidden') {
+      if (type === 'checkbox' || type === 'radio') {
+        if (attrs.checked !== undefined) {
+          const current = fields[name];
+          const selected = Array.isArray(current) ? current : current ? [current] : [];
+          fields[name] = [...selected, attrs.value || 'on'];
+        }
+      } else if (attrs.value !== undefined) {
+        fields[name] = attrs.value;
+      }
+    } else if (tag === 'select' && name) {
+      const options = children.filter(
+        (child): child is Exclude<MobileMarkupNode, string> =>
+          typeof child !== 'string' && child.tag === 'option',
+      );
+      const selected = options.find((option) => option.attrs.selected !== undefined) || options[0];
+      if (selected) fields[name] = selected.attrs.value || selected.children.map(flattenText).join('');
+    } else if (tag === 'textarea' && name) {
+      fields[name] = children.map(flattenText).join('');
+    }
+    for (const child of children) visit(child);
+  };
+  for (const node of nodes) visit(node);
+  return fields;
+}
+
+function FieldInput({
+  attrs,
+  context,
+  multiline,
+}: {
+  attrs: Record<string, string>;
+  context: RenderContext;
+  multiline: boolean;
+}) {
+  const name = attrs.name;
+  if (!name) return null;
+  const type = (attrs.type || (multiline ? 'text' : 'text')).toLowerCase();
+  const value = typeof context.fields[name] === 'string' ? context.fields[name] as string : '';
+  if (type === 'hidden') return null;
+  if (type === 'checkbox' || type === 'radio') {
+    const stored = context.fields[name];
+    const checkedValues = Array.isArray(stored) ? stored : typeof stored === 'string' ? [stored] : [];
+    const choice = attrs.value || 'on';
+    const checked = checkedValues.includes(choice) || (!checkedValues.length && attrs.checked !== undefined);
+    return (
+      <Pressable
+        accessibilityRole="checkbox"
+        accessibilityState={{ checked }}
+        onPress={() => {
+          if (type === 'radio') context.setField(name, choice);
+          else context.setField(name, checked ? checkedValues.filter((item) => item !== choice) : [...checkedValues, choice]);
+        }}
+        style={styles.choice}
+      >
+        <Text style={[styles.body, { fontSize: 14 * context.fontScale }]}>
+          {checked ? '☑' : '☐'} {translateText(attrs.placeholder || choice, context.translated)}
+        </Text>
+      </Pressable>
+    );
+  }
+  return (
+    <TextInput
+      autoCapitalize="none"
+      keyboardType={type === 'number' ? 'decimal-pad' : type === 'date' || type === 'time' ? 'default' : 'default'}
+      multiline={multiline}
+      onChangeText={(text) => context.setField(name, text)}
+      placeholder={attrs.placeholder || name.replace(/_/g, ' ')}
+      placeholderTextColor="#9fa8bd"
+      secureTextEntry={type === 'password'}
+      style={[styles.input, { fontSize: 15 * context.fontScale }, multiline && styles.multiline]}
+      value={value}
+    />
+  );
+}
+
+function SelectInput({
+  attrs,
+  children,
+  context,
+}: {
+  attrs: Record<string, string>;
+  children: MobileMarkupNode[];
+  context: RenderContext;
+}) {
+  if (!attrs.name) return null;
+  const options = children.filter(
+    (child): child is Exclude<MobileMarkupNode, string> =>
+      typeof child !== 'string' && child.tag === 'option',
+  );
+  const current = context.fields[attrs.name];
+  return (
+    <View style={styles.options}>
+      {options.map((option, index) => {
+        const value = option.attrs.value || option.children.map(flattenText).join('');
+        const selected = current === value || (!current && option.attrs.selected !== undefined);
+        return (
+          <Pressable
+            key={`${value}-${index}`}
+            onPress={() => context.setField(attrs.name as string, value)}
+            style={[styles.choice, selected && styles.selectedChoice]}
+          >
+            <Text style={[styles.body, { fontSize: 14 * context.fontScale }]}>
+              {translateText(option.children.map((child) => flattenText(child)).join(''), context.translated)}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+function flattenText(node: MobileMarkupNode): string {
+  if (typeof node === 'string') return node;
+  return node.children.map(flattenText).join('');
+}
+
+const punjabi = new Map([
+  ['Dashboard', 'ਡੈਸ਼ਬੋਰਡ'],
+  ['Manage Seva', 'ਸੇਵਾ ਪ੍ਰਬੰਧਨ'],
+  ['Manage Paath', 'ਪਾਠ ਪ੍ਰਬੰਧਨ'],
+  ['Manage Pantry', 'ਪੈਂਟਰੀ ਪ੍ਰਬੰਧਨ'],
+  ['Manage Events', 'ਸਮਾਗਮ ਪ੍ਰਬੰਧਨ'],
+  ['Activity Log', 'ਗਤੀਵਿਧੀ ਲੌਗ'],
+  ['My Calendar', 'ਮੇਰਾ ਕੈਲੰਡਰ'],
+  ['Community Impact', "ਭਾਈਚਾਰੇ 'ਤੇ ਪ੍ਰਭਾਵ"],
+  ['Login', 'ਲਾਗ ਇਨ'],
+  ['Register', 'ਰਜਿਸਟਰ ਕਰੋ'],
+  ['Create Account', 'ਖਾਤਾ ਬਣਾਓ'],
+  ['Seva Opportunities', 'ਸੇਵਾ ਦੇ ਮੌਕੇ'],
+  ['Seva', 'ਸੇਵਾ'],
+  ['Paath', 'ਪਾਠ'],
+  ['Pantry', 'ਪੈਂਟਰੀ'],
+  ['Events', 'ਸਮਾਗਮ'],
+  ['Profile', 'ਪ੍ਰੋਫ਼ਾਈਲ'],
+  ['Notifications', 'ਸੂਚਨਾਵਾਂ'],
+  ['Search', 'ਖੋਜੋ'],
+  ['Submit', 'ਜਮ੍ਹਾਂ ਕਰੋ'],
+  ['Save', 'ਸੇਵ ਕਰੋ'],
+  ['Cancel', 'ਰੱਦ ਕਰੋ'],
+  ['Close', 'ਬੰਦ ਕਰੋ'],
+  ['Delete', 'ਮਿਟਾਓ'],
+  ['Date', 'ਤਾਰੀਖ'],
+  ['Time', 'ਸਮਾਂ'],
+  ['Location', 'ਸਥਾਨ'],
+  ['Status', 'ਸਥਿਤੀ'],
+]);
+
+function translateText(value: string, translated: boolean) {
+  return translated ? punjabi.get(value) || value : value;
+}
+
+const styles = StyleSheet.create({
+  content: {
+    padding: 18,
+    paddingBottom: 36,
+  },
+  section: {
+    marginBottom: 10,
+  },
+  card: {
+    backgroundColor: 'rgba(11,16,32,0.86)',
+    borderColor: 'rgba(190,204,229,0.16)',
+    borderWidth: 1,
+    borderRadius: 17,
+    marginBottom: 14,
+    padding: 17,
+  },
+  form: {
+    backgroundColor: 'rgba(11,16,32,0.86)',
+    borderColor: 'rgba(190,204,229,0.16)',
+    borderWidth: 1,
+    borderRadius: 15,
+    marginBottom: 14,
+    padding: 14,
+  },
+  heading: {
+    color: '#f8fafc',
+    fontSize: 26,
+    fontWeight: '700',
+    marginBottom: 10,
+  },
+  subheading: {
+    color: '#ffe7a1',
+    fontSize: 18,
+    fontWeight: '700',
+    marginBottom: 7,
+  },
+  body: {
+    color: '#e2e8f0',
+    fontSize: 14,
+    lineHeight: 21,
+    marginBottom: 6,
+  },
+  muted: {
+    color: '#aeb8cc',
+    fontSize: 13,
+    lineHeight: 20,
+  },
+  link: {
+    color: '#ffe7a1',
+    fontSize: 14,
+    fontWeight: '700',
+    paddingVertical: 5,
+  },
+  label: {
+    marginTop: 9,
+    marginBottom: 4,
+  },
+  input: {
+    backgroundColor: 'rgba(17,26,49,0.9)',
+    borderColor: 'rgba(215,168,62,0.28)',
+    borderWidth: 1,
+    borderRadius: 11,
+    color: '#f8fafc',
+    fontSize: 15,
+    minHeight: 45,
+    marginTop: 4,
+    marginBottom: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+  },
+  multiline: {
+    minHeight: 96,
+    textAlignVertical: 'top',
+  },
+  button: {
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    backgroundColor: '#d7a83e',
+    borderRadius: 10,
+    justifyContent: 'center',
+    marginTop: 9,
+    minHeight: 40,
+    paddingHorizontal: 14,
+  },
+  buttonText: {
+    color: '#111827',
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  pressed: {
+    opacity: 0.75,
+  },
+  options: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    marginVertical: 5,
+  },
+  choice: {
+    backgroundColor: 'rgba(17,26,49,0.9)',
+    borderColor: 'rgba(215,168,62,0.24)',
+    borderWidth: 1,
+    borderRadius: 9,
+    marginRight: 7,
+    marginBottom: 7,
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+  },
+  selectedChoice: {
+    backgroundColor: 'rgba(215,168,62,0.2)',
+    borderColor: '#d7a83e',
+  },
+  divider: {
+    height: 1,
+    backgroundColor: 'rgba(255,255,255,0.1)',
+    marginVertical: 10,
+  },
+  tableRow: {
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(255,255,255,0.12)',
+    paddingVertical: 8,
+  },
+});

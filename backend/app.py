@@ -5,14 +5,17 @@ import os
 import re
 import sys
 from datetime import date, time as datetime_time
+from html.parser import HTMLParser
 from pathlib import Path
 from types import ModuleType
 from urllib.error import HTTPError, URLError
+from urllib.parse import parse_qsl, urlencode, urlsplit
 from urllib.request import Request, urlopen
 
 from flask import jsonify, request
 from flask_cors import CORS
 from psycopg import Error as PsycopgError
+from werkzeug.exceptions import HTTPException
 
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
@@ -584,6 +587,364 @@ def mobile_seva_signup(seva_id):
     finally:
         if db is not None:
             db.close()
+
+
+MOBILE_PAGE_ENDPOINTS = frozenset(
+    {
+        "home",
+        "qr_code",
+        "seva",
+        "paath",
+        "paath_payment_return",
+        "admin_paath",
+        "pantry",
+        "donate_pantry_item",
+        "pantry_needs",
+        "admin_pantry",
+        "my_calendar",
+        "community_impact",
+        "dashboard",
+        "certificate",
+        "verify_certificate",
+        "events",
+        "admin_events",
+        "admin_seva",
+        "admin_activity_log",
+        "admin",
+        "notifications",
+        "profile",
+    }
+)
+
+MOBILE_ACTION_ENDPOINTS = frozenset(
+    {
+        "logout",
+        "paath_signup",
+        "create_paath",
+        "update_paath_request",
+        "delete_paath",
+        "signup",
+        "cancel_signup",
+        "donate_pantry_item",
+        "pantry_signup",
+        "create_pantry_need",
+        "archive_pantry_need",
+        "update_pantry_fulfillment",
+        "seva_bot",
+        "checkin",
+        "checkout",
+        "generate_certificate",
+        "create_event",
+        "delete_event",
+        "create_seva",
+        "delete_seva",
+        "approve_signup",
+        "bulk_review_hours",
+        "reject_signup",
+        "delete_account",
+    }
+)
+
+
+class MobileMarkupParser(HTMLParser):
+    """Keep accessible page content and form metadata, dropping executable markup."""
+
+    _void_tags = frozenset({"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"})
+    _included_attributes = frozenset(
+        {
+            "action",
+            "alt",
+            "checked",
+            "class",
+            "href",
+            "max",
+            "maxlength",
+            "min",
+            "multiple",
+            "name",
+            "placeholder",
+            "required",
+            "step",
+            "type",
+            "value",
+        }
+    )
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.root = {"tag": "root", "children": []}
+        self.stack = [self.root]
+        self.in_main = False
+        self.ignore_depth = 0
+        self.node_count = 0
+
+    def handle_starttag(self, tag, raw_attributes):
+        if tag in {"script", "style", "noscript"}:
+            self.ignore_depth += 1
+            return
+        if self.ignore_depth or tag == "head":
+            return
+        if tag == "main":
+            self.in_main = True
+            return
+        if not self.in_main:
+            return
+
+        attrs = {
+            key: value if value is not None else ""
+            for key, value in raw_attributes
+            if key in self._included_attributes
+        }
+        if tag == "input" and attrs.get("type", "").lower() == "hidden":
+            return
+        node = {"tag": tag, "attrs": attrs, "children": []}
+        self.stack[-1]["children"].append(node)
+        self.node_count += 1
+        if self.node_count > 5000:
+            raise ValueError("The page contains too much content for mobile.")
+        if tag not in self._void_tags:
+            self.stack.append(node)
+
+    def handle_endtag(self, tag):
+        if tag in {"script", "style", "noscript"}:
+            self.ignore_depth = max(0, self.ignore_depth - 1)
+            return
+        if self.ignore_depth or tag == "head":
+            return
+        if tag == "main":
+            self.in_main = False
+            self.stack = [self.root]
+            return
+        if self.in_main:
+            for index in range(len(self.stack) - 1, 0, -1):
+                if self.stack[index]["tag"] == tag:
+                    del self.stack[index:]
+                    break
+
+    def handle_data(self, data):
+        if self.ignore_depth or not self.in_main:
+            return
+        text = " ".join(data.split())
+        if text:
+            self.stack[-1]["children"].append(text)
+
+
+def _legacy_route(path, method):
+    if (
+        not isinstance(path, str)
+        or not path.startswith("/")
+        or path.startswith("//")
+        or "\\" in path
+        or len(path) > 2048
+    ):
+        return None, None
+    parsed = urlsplit(path)
+    if parsed.scheme or parsed.netloc or parsed.fragment:
+        return None, None
+    try:
+        endpoint, values = app.url_map.bind("localhost").match(parsed.path, method=method)
+    except (HTTPException, ValueError, KeyError):
+        return None, None
+    return endpoint, values
+
+
+def _mobile_legacy_context(
+    path,
+    method,
+    user,
+    *,
+    query_string="",
+    form_data=None,
+    json_data=None,
+    base_url="https://mobile.smart-seva.local/",
+):
+    csrf = legacy.secrets.token_urlsafe(32)
+    fields = dict(form_data or {})
+    if method == "POST":
+        fields["csrf_token"] = csrf
+    headers = {"X-CSRF-Token": csrf}
+    with app.test_request_context(
+        path,
+        method=method,
+        query_string=query_string,
+        data=fields if method == "POST" and json_data is None else None,
+        json=json_data,
+        headers=headers,
+        base_url=base_url,
+    ):
+        session["user_id"] = str(user["id"])
+        session["csrf_token"] = csrf
+        endpoint, route_values = _legacy_route(path, method)
+        if not endpoint:
+            return None, None
+        try:
+            result = app.view_functions[endpoint](**route_values)
+        except HTTPException as error:
+            result = (jsonify(error=error.description), error.code)
+        return app.make_response(result), endpoint
+
+
+@app.get("/api/mobile/page")
+def mobile_page():
+    user, error_response = get_bearer_profile()
+    if error_response:
+        return error_response
+    path = request.args.get("path", "")
+    if path == "/seva-bot":
+        if user["role"] != "student":
+            return jsonify(error="Seva Bot is available to student accounts only."), 403
+        return jsonify(
+            path=path,
+            title="Seva Bot",
+            content=[
+                {"tag": "h1", "attrs": {}, "children": ["Seva Bot"]},
+                {
+                    "tag": "p",
+                    "attrs": {},
+                    "children": ["Ask about opportunities, your seva progress, attendance, or site navigation."],
+                },
+                {
+                    "tag": "form",
+                    "attrs": {"action": "/seva-bot", "method": "post"},
+                    "children": [
+                        {
+                            "tag": "label",
+                            "attrs": {},
+                            "children": [
+                                "Your question",
+                                {
+                                    "tag": "textarea",
+                                    "attrs": {"name": "message", "required": ""},
+                                    "children": [],
+                                },
+                            ],
+                        },
+                        {
+                            "tag": "button",
+                            "attrs": {"type": "submit"},
+                            "children": ["Ask Seva Bot"],
+                        },
+                    ],
+                },
+            ],
+        )
+    endpoint, _ = _legacy_route(path, "GET")
+    if endpoint not in MOBILE_PAGE_ENDPOINTS:
+        return jsonify(error="This page is not available in the mobile app."), 404
+
+    parsed_path = urlsplit(path)
+    path = parsed_path.path
+    query = parse_qsl(parsed_path.query, keep_blank_values=True)
+    query.extend((key, value) for key, value in request.args.items() if key != "path")
+    if len(query) > 80 or any(len(key) > 100 or len(value) > 5000 for key, value in query):
+        return jsonify(error="Too many or oversized page filters."), 400
+    try:
+        response, _ = _mobile_legacy_context(
+            path,
+            "GET",
+            user,
+            query_string=urlencode(query),
+            base_url=request.url_root,
+        )
+    except ValueError as error:
+        return jsonify(error=str(error)), 400
+    if response is None:
+        return jsonify(error="This page is not available in the mobile app."), 404
+    if response.status_code in (301, 302, 303, 307, 308):
+        location = response.headers.get("Location", "")
+        parsed_location = urlsplit(location)
+        if parsed_location.scheme in {"http", "https"} and parsed_location.netloc:
+            return jsonify(external_url=location)
+        return jsonify(
+            redirect=(parsed_location.path or "/")
+            + (f"?{parsed_location.query}" if parsed_location.query else "")
+        )
+    if len(response.get_data()) > 1_000_000:
+        return jsonify(error="This page is too large to display on mobile."), 413
+    if response.status_code >= 400:
+        return jsonify(error="The requested page could not be loaded."), response.status_code
+    if response.mimetype == "image/png":
+        import base64
+
+        return jsonify(
+            path=path,
+            title="Smart Seva QR Code",
+            image_base64=base64.b64encode(response.get_data()).decode("ascii"),
+        )
+    if not response.mimetype or not response.mimetype.startswith("text/html"):
+        return jsonify(error="This page cannot be displayed in the mobile app."), 415
+    parser = MobileMarkupParser()
+    try:
+        parser.feed(response.get_data(as_text=True))
+        parser.close()
+    except ValueError as error:
+        return jsonify(error=str(error)), 413
+    return jsonify(path=path, title=endpoint.replace("_", " ").title(), content=parser.root["children"])
+
+
+@app.post("/api/mobile/action")
+def mobile_action():
+    user, error_response = get_bearer_profile()
+    if error_response:
+        return error_response
+    data, error_response = json_object()
+    if error_response:
+        return error_response
+
+    path = data.get("action")
+    fields = data.get("fields", {})
+    if not isinstance(fields, dict) or len(fields) > 80:
+        return jsonify(error="Form fields must be a JSON object with at most 80 entries."), 400
+    endpoint, _ = _legacy_route(path, "POST")
+    if endpoint not in MOBILE_ACTION_ENDPOINTS:
+        return jsonify(error="This action is not available in the mobile app."), 404
+    parsed_action = urlsplit(path)
+    path = parsed_action.path
+
+    normalized_fields = {}
+    for key, value in fields.items():
+        if not isinstance(key, str) or key == "csrf_token":
+            return jsonify(error="Invalid form field."), 400
+        values = value if isinstance(value, list) else [value]
+        if len(values) > 50 or any(
+            not isinstance(item, (str, int, float, bool)) or len(str(item)) > 5000
+            for item in values
+        ):
+            return jsonify(error="Invalid form field value."), 400
+        normalized_fields[key] = [str(item) for item in values] if isinstance(value, list) else str(value)
+
+    bot_message = None
+    if endpoint == "seva_bot":
+        bot_message = {"message": normalized_fields.pop("message", "")}
+    try:
+        response, _ = _mobile_legacy_context(
+            path,
+            "POST",
+            user,
+            query_string=parsed_action.query,
+            form_data=normalized_fields,
+            json_data=bot_message,
+            base_url=request.url_root,
+        )
+    except ValueError as error:
+        return jsonify(error=str(error)), 400
+    if response is None:
+        return jsonify(error="This action is not available in the mobile app."), 404
+    if response.status_code >= 400:
+        if response.is_json:
+            return jsonify(response.get_json()), response.status_code
+        return jsonify(error="The action could not be completed."), response.status_code
+    if response.is_json:
+        return jsonify(result=response.get_json()), response.status_code
+    location = response.headers.get("Location", "")
+    parsed_location = urlsplit(location)
+    if parsed_location.scheme in {"http", "https"} and parsed_location.netloc:
+        return jsonify(ok=True, external_url=location), 200
+    return jsonify(
+        ok=True,
+        redirect=(parsed_location.path or "/")
+        + (f"?{parsed_location.query}" if parsed_location.query else ""),
+    ), 200
 
 
 app.add_url_rule(
