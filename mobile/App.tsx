@@ -470,6 +470,7 @@ function SmartSevaApp() {
             fontScale={largeText ? 1.16 : 1}
             key={page.path}
             onNavigate={(nextPath) => void navigate(nextPath)}
+            onOpenExternal={(url) => void openExternal(url)}
             onSubmit={submitForm}
             path={page.path}
             translated={translated}
