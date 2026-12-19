@@ -97,7 +97,7 @@ function RenderNode({
     );
   }
   const { tag, attrs, children } = node;
-  const classes = new Set((attrs.class || '').split(/\\s+/).filter(Boolean));
+  const classes = new Set((attrs.class || '').split(/\s+/).filter(Boolean));
   const childNodes = children.map((child, index) => (
     <RenderNode
       context={context}
@@ -201,8 +201,29 @@ function RenderNode({
   if (tag === 'tr') return <View style={styles.tableRow}>{childNodes}</View>;
   if (tag === 'option') return null;
 
-  const isCard = (attrs.class || '').split(/\s+/).includes('card');
-  return <View style={isCard ? styles.card : styles.section}>{childNodes}</View>;
+  if (tag === 'ul' || tag === 'ol') return <View style={styles.list}>{childNodes}</View>;
+  if (tag === 'li') return <Text style={[styles.body, styles.listItemText]}>•  {childNodes}</Text>;
+
+  const isCard = classes.has('card') || classes.has('panel') ||
+    classes.has('stat-card') || classes.has('section-card');
+  const isGrid = classes.has('grid') || classes.has('dashboard-action-grid') ||
+    classes.has('recommended-seva-grid') || classes.has('admin-overview-grid');
+  return (
+    <View style={[
+      styles.section,
+      isCard && styles.card,
+      isGrid && styles.grid,
+      classes.has('dashboard-welcome-strip') && styles.welcomeStrip,
+      classes.has('section-heading-row') && styles.sectionHeadingRow,
+      classes.has('admin-upcoming-item') && styles.listItem,
+      classes.has('admin-activity-item') && styles.listItem,
+      classes.has('empty-state') && styles.emptyState,
+      classes.has('dashboard-quick-actions') && styles.quickActions,
+      classes.has('dashboard-stat-grid') && styles.statGrid,
+    ]}>
+      {childNodes}
+    </View>
+  );
 }
 
 function MobileForm({
@@ -480,6 +501,9 @@ const styles = StyleSheet.create({
   list: {
     marginVertical: 6,
     paddingLeft: 8,
+  },
+  listItemText: {
+    paddingVertical: 3,
   },
   listItem: {
     borderBottomWidth: 1,
