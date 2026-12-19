@@ -36,7 +36,6 @@ const studentNavigation: NavigationItem[] = [
   { label: 'Seva', path: '/seva' },
   { label: 'Paath', path: '/paath' },
   { label: 'Food Pantry', path: '/pantry' },
-  { label: 'Pantry Tracker', path: '/legacy-pantry' },
   { label: 'Events', path: '/events' },
   { label: 'My Calendar', path: '/my-calendar' },
   { label: 'Community Impact', path: '/impact' },
@@ -209,6 +208,18 @@ function SmartSevaApp() {
       await handleApiFailure(reason);
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function openExternal(url: string) {
+    if (!url.startsWith('https://')) {
+      setError('Only secure HTTPS links can be opened.');
+      return;
+    }
+    try {
+      await Linking.openURL(url);
+    } catch {
+      setError('Could not open that link on this device.');
     }
   }
 
@@ -459,6 +470,7 @@ function SmartSevaApp() {
             fontScale={largeText ? 1.16 : 1}
             key={page.path}
             onNavigate={(nextPath) => void navigate(nextPath)}
+            onOpenExternal={(url) => void openExternal(url)}
             onSubmit={submitForm}
             path={page.path}
             translated={translated}
