@@ -21,7 +21,7 @@ through the authenticated JSON API in `../backend`.
 1. Make sure the Flask API is running. From the repository root:
 
    ```powershell
-   python -m pip install -r backend/requirements.txt
+   python -m pip install -r requirements.txt
    $env:SMART_SEVA_SKIP_DB_INIT="1"
    python -m backend.app
    ```
@@ -43,26 +43,46 @@ through the authenticated JSON API in `../backend`.
 
 5. Open the project in Expo Go and scan the development QR code.
 
-## Deploy the API
+## Switch the existing Render service between website and mobile API
 
-The website's existing Render service and the mobile API are separate deployment
-concerns. The API must run the Flask app in `backend/` (not just the legacy
-root website entry point) and expose these routes:
+You do **not** need a second Render service, and you should leave **Root
+Directory** blank (the repository root) in Render for both modes.
 
-- `POST /api/auth/login`, `POST /api/auth/signup`, `POST /api/auth/refresh`
-- `GET /api/me`
-- `GET /api/mobile/page` and `POST /api/mobile/action`
-- `GET /api/mobile/seva` and `POST /api/mobile/seva/<id>/signup`
-- `GET /health`
+Keep the Build Command as:
 
-For a Render API service, use repository root directory `backend`, build
-command `pip install -r requirements.txt`, start command `gunicorn app:app`,
-and health-check path `/health`. Configure the backend's Supabase environment
-variables in Render's secret environment settings. Then set the resulting
-service origin as `EXPO_PUBLIC_API_URL` in the mobile app's local `.env`.
+```bash
+pip install -r requirements.txt
+```
 
-Do not point the mobile app at the website URL unless that exact deployment
-also serves the API routes above. Do not commit a real `.env` file.
+Change only the **Start Command**:
+
+- Website mode: `gunicorn app:app`
+- Mobile API mode: `gunicorn backend.app:app`
+
+The API mode serves the existing browser routes as well as the mobile JSON
+routes. It imports the original application from `legacy_python/app.py` and
+uses the same root `static/` assets and Supabase database. The existing
+website should therefore continue to serve its browser pages while the API
+routes become available. The mobile app should use the same Render service
+origin in `EXPO_PUBLIC_API_URL`.
+
+Keep the Render health-check path as `/health` in API mode. Set the same
+server-side environment variables already used by the website, including
+`SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_DB_URL`, and a strong
+`SECRET_KEY`. Preserve any configured Smart Seva admin email variables so
+admin roles remain assigned. Never put server secrets in the mobile app.
+
+To switch back, change the Start Command to `gunicorn app:app` and redeploy.
+A change of Start Command triggers a new deployment, so the service may be
+briefly unavailable while Render deploys. Do not change Root Directory to
+`backend` for this single-service setup.
+
+Before switching the live service, test API mode on the feature branch or a
+temporary preview if available. The backend startup runs the existing database
+schema checks/migrations unless `SMART_SEVA_SKIP_DB_INIT=1` is set; do not set
+that variable in production unless you intentionally want to skip those checks.
+
+Do not commit a real `.env` file.
 
 ## Current native app coverage
 
