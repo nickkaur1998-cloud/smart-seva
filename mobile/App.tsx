@@ -36,7 +36,6 @@ const studentNavigation: NavigationItem[] = [
   { label: 'Seva', path: '/seva' },
   { label: 'Paath', path: '/paath' },
   { label: 'Food Pantry', path: '/pantry' },
-  { label: 'Pantry Tracker', path: '/legacy-pantry' },
   { label: 'Events', path: '/events' },
   { label: 'My Calendar', path: '/my-calendar' },
   { label: 'Community Impact', path: '/impact' },
