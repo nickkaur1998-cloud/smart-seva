@@ -16,6 +16,7 @@ type Props = {
   fontScale: number;
   translated: boolean;
   onNavigate: (path: string) => void;
+  onOpenExternal: (url: string) => void;
   onSubmit: (action: string, method: string, fields: Fields) => Promise<void>;
 };
 
@@ -28,7 +29,7 @@ type RenderContext = {
   translated: boolean;
 };
 
-export function LegacyPage({ content, path, fontScale, translated, onNavigate, onSubmit }: Props) {
+export function LegacyPage({ content, path, fontScale, translated, onNavigate, onOpenExternal, onSubmit }: Props) {
   return (
     <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       {content.map((node, index) => (
@@ -37,6 +38,7 @@ export function LegacyPage({ content, path, fontScale, translated, onNavigate, o
           node={node}
           fontScale={fontScale}
           onNavigate={onNavigate}
+          onOpenExternal={onOpenExternal}
           onSubmit={onSubmit}
           translated={translated}
         />
@@ -49,12 +51,14 @@ function PageNode({
   node,
   fontScale,
   onNavigate,
+  onOpenExternal,
   onSubmit,
   translated,
 }: {
   node: MobileMarkupNode;
   fontScale: number;
   onNavigate: Props['onNavigate'];
+  onOpenExternal: Props['onOpenExternal'];
   onSubmit: Props['onSubmit'];
   translated: boolean;
 }) {
@@ -65,6 +69,7 @@ function PageNode({
         setField: () => undefined,
         submit: () => undefined,
         onNavigate,
+        onOpenExternal,
         fontScale,
         translated,
       }}
@@ -138,6 +143,7 @@ function RenderNode({
       <Text
         onPress={() => {
           if (href.startsWith('/') && !href.startsWith('//')) context.onNavigate(href);
+          else if (href.startsWith('https://')) context.onOpenExternal(href);
         }}
         style={[styles.link, { fontSize: 14 * context.fontScale }]}
       >
