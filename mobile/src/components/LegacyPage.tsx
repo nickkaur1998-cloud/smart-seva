@@ -97,6 +97,7 @@ function RenderNode({
     );
   }
   const { tag, attrs, children } = node;
+  const classes = new Set((attrs.class || '').split(/\\s+/).filter(Boolean));
   const childNodes = children.map((child, index) => (
     <RenderNode
       context={context}
@@ -140,33 +141,49 @@ function RenderNode({
   }
   if (tag === 'a') {
     const href = attrs.href || '';
+    const activate = () => {
+      if (href.startsWith('/') && !href.startsWith('//')) context.onNavigate(href);
+      else if (href.startsWith('https://')) context.onOpenExternal(href);
+    };
+    if (classes.has('dashboard-action-card') || classes.has('button') || classes.has('recommended-seva-card')) {
+      return (
+        <Pressable onPress={activate} style={({ pressed }) => [
+          styles.linkCard,
+          classes.has('dashboard-action-card') && styles.actionCard,
+          pressed && styles.pressed,
+        ]}>
+          {childNodes}
+        </Pressable>
+      );
+    }
     return (
-      <Text
-        onPress={() => {
-          if (href.startsWith('/') && !href.startsWith('//')) context.onNavigate(href);
-          else if (href.startsWith('https://')) context.onOpenExternal(href);
-        }}
-        style={[styles.link, { fontSize: 14 * context.fontScale }]}
-      >
+      <Text onPress={activate} style={[styles.link, { fontSize: 14 * context.fontScale }]}>
         {translateText(children.map((child) => flattenText(child)).join(''), context.translated)}
       </Text>
     );
   }
   if (['h1', 'h2', 'h3', 'h4'].includes(tag)) {
     return (
-      <Text
-        style={[
-          tag === 'h1' ? styles.heading : styles.subheading,
-          { fontSize: (tag === 'h1' ? 26 : 18) * context.fontScale },
-        ]}
-      >
+      <Text style={[
+        tag === 'h1' ? styles.heading : styles.subheading,
+        tag === 'h2' && styles.sectionHeading,
+        { fontSize: (tag === 'h1' ? 30 : tag === 'h2' ? 21 : 16) * context.fontScale },
+      ]}>
         {childNodes}
       </Text>
     );
   }
   if (['p', 'span', 'strong', 'em', 'small', 'code', 'th', 'td', 'li'].includes(tag)) {
     return (
-      <Text style={[tag === 'small' ? styles.muted : styles.body, { fontSize: (tag === 'small' ? 13 : 14) * context.fontScale }]}>
+      <Text style={[
+        tag === 'small' || classes.has('muted') ? styles.muted : styles.body,
+        tag === 'strong' && styles.strong,
+        tag === 'em' && styles.emphasis,
+        classes.has('eyebrow') && styles.eyebrow,
+        classes.has('stat') && styles.stat,
+        classes.has('small') && styles.smallText,
+        { fontSize: (tag === 'small' ? 12 : classes.has('stat') ? 32 : 14) * context.fontScale },
+      ]}>
         {childNodes}
       </Text>
     );
@@ -375,19 +392,101 @@ function translateText(value: string, translated: boolean) {
 
 const styles = StyleSheet.create({
   content: {
-    padding: 18,
-    paddingBottom: 36,
+    width: '100%',
+    maxWidth: 1180,
+    alignSelf: 'center',
+    paddingHorizontal: 22,
+    paddingTop: 26,
+    paddingBottom: 54,
   },
   section: {
-    marginBottom: 10,
+    marginBottom: 12,
+    minWidth: 0,
   },
   card: {
-    backgroundColor: 'rgba(11,16,32,0.86)',
-    borderColor: 'rgba(190,204,229,0.16)',
+    backgroundColor: 'rgba(13,23,44,0.88)',
+    borderColor: 'rgba(190,204,229,0.15)',
     borderWidth: 1,
-    borderRadius: 17,
-    marginBottom: 14,
-    padding: 17,
+    borderRadius: 18,
+    marginBottom: 15,
+    padding: 20,
+    shadowColor: '#000000',
+    shadowOpacity: 0.18,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 3,
+  },
+  grid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'stretch',
+    columnGap: 12,
+    rowGap: 12,
+  },
+  statGrid: {
+    marginTop: 14,
+    marginBottom: 18,
+  },
+  welcomeStrip: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 18,
+    backgroundColor: 'rgba(215,168,62,0.09)',
+    borderColor: 'rgba(215,168,62,0.30)',
+    borderWidth: 1,
+    borderRadius: 20,
+    padding: 22,
+    marginBottom: 18,
+  },
+  quickActions: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 9,
+    marginVertical: 10,
+  },
+  actionCard: {
+    backgroundColor: 'rgba(13,23,44,0.92)',
+    borderColor: 'rgba(215,168,62,0.25)',
+    borderWidth: 1,
+    borderRadius: 15,
+    padding: 16,
+    marginBottom: 10,
+    minWidth: 180,
+  },
+  linkCard: {
+    alignSelf: 'stretch',
+    marginBottom: 10,
+  },
+  statCard: {
+    borderColor: 'rgba(215,168,62,0.25)',
+    backgroundColor: 'rgba(215,168,62,0.07)',
+  },
+  sectionHeadingRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
+    marginBottom: 12,
+  },
+  list: {
+    marginVertical: 6,
+    paddingLeft: 8,
+  },
+  listItem: {
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(190,204,229,0.12)',
+    paddingVertical: 12,
+  },
+  emptyState: {
+    borderWidth: 1,
+    borderStyle: 'dashed',
+    borderColor: 'rgba(215,168,62,0.34)',
+    borderRadius: 16,
+    padding: 22,
+    backgroundColor: 'rgba(13,23,44,0.55)',
   },
   form: {
     backgroundColor: 'rgba(11,16,32,0.86)',
@@ -398,16 +497,50 @@ const styles = StyleSheet.create({
     padding: 14,
   },
   heading: {
-    color: '#f8fafc',
-    fontSize: 26,
-    fontWeight: '700',
-    marginBottom: 10,
+    color: '#ffffff',
+    fontSize: 30,
+    fontWeight: '800',
+    letterSpacing: -0.7,
+    marginBottom: 8,
+    lineHeight: 37,
   },
   subheading: {
-    color: '#ffe7a1',
+    color: '#f8e7b4',
     fontSize: 18,
+    fontWeight: '750',
+    marginBottom: 8,
+    lineHeight: 25,
+  },
+  sectionHeading: {
+    marginTop: 4,
+  },
+  eyebrow: {
+    color: '#d8b65e',
+    fontSize: 10,
+    fontWeight: '800',
+    letterSpacing: 1.7,
+    marginBottom: 5,
+  },
+  stat: {
+    color: '#ffe7a1',
+    fontSize: 32,
+    fontWeight: '800',
+    lineHeight: 40,
+    marginTop: 5,
+  },
+  smallText: {
+    color: '#9eabc4',
+    fontSize: 11,
     fontWeight: '700',
-    marginBottom: 7,
+    letterSpacing: 0.8,
+  },
+  strong: {
+    fontWeight: '800',
+    color: '#ffffff',
+  },
+  emphasis: {
+    fontStyle: 'italic',
+    color: '#f4e6bf',
   },
   body: {
     color: '#e2e8f0',
