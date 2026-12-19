@@ -188,6 +188,12 @@ function RenderNode({
       </Text>
     );
   }
+  if (classes.has('stat') || classes.has('eyebrow') || classes.has('small')) {
+    return <Text style={[
+      classes.has('stat') ? styles.stat : classes.has('eyebrow') ? styles.eyebrow : styles.smallText,
+      { fontSize: (classes.has('stat') ? 32 : 11) * context.fontScale },
+    ]}>{childNodes}</Text>;
+  }
   if (tag === 'label') {
     return <View style={styles.label}>{childNodes}</View>;
   }
@@ -507,7 +513,7 @@ const styles = StyleSheet.create({
   subheading: {
     color: '#f8e7b4',
     fontSize: 18,
-    fontWeight: '750',
+    fontWeight: '700',
     marginBottom: 8,
     lineHeight: 25,
   },
