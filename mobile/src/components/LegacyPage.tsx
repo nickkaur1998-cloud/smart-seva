@@ -25,6 +25,7 @@ type RenderContext = {
   setField: (name: string, value: string | string[]) => void;
   submit: () => void;
   onNavigate: (path: string) => void;
+  onOpenExternal: (url: string) => void;
   fontScale: number;
   translated: boolean;
 };
@@ -200,6 +201,7 @@ function MobileForm({
       void onSubmit(attrs.action || '', attrs.method || 'get', fields);
     },
     onNavigate: parentContext.onNavigate,
+    onOpenExternal: parentContext.onOpenExternal,
     fontScale: parentContext.fontScale,
     translated: parentContext.translated,
   };
