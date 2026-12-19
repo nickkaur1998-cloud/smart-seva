@@ -211,6 +211,18 @@ function SmartSevaApp() {
     }
   }
 
+  async function openExternal(url: string) {
+    if (!url.startsWith('https://')) {
+      setError('Only secure HTTPS links can be opened.');
+      return;
+    }
+    try {
+      await Linking.openURL(url);
+    } catch {
+      setError('Could not open that link on this device.');
+    }
+  }
+
   async function handleApiFailure(reason: unknown) {
     if (isUnauthorized(reason)) {
       await clearStoredSession();
