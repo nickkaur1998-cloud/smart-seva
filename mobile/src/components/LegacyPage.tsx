@@ -221,7 +221,13 @@ function RenderNode({
       classes.has('dashboard-quick-actions') && styles.quickActions,
       classes.has('dashboard-stat-grid') && styles.statGrid,
     ]}>
-      {childNodes}
+      {isGrid
+        ? children.map((child, index) => (
+            <View key={`grid-cell-${index}`} style={styles.gridCell}>
+              <RenderNode context={context} node={child} onSubmit={onSubmit} />
+            </View>
+          ))
+        : childNodes}
     </View>
   );
 }
@@ -450,16 +456,21 @@ const styles = StyleSheet.create({
     columnGap: 12,
     rowGap: 12,
   },
+  gridCell: {
+    flexGrow: 1,
+    flexBasis: 260,
+    minWidth: 220,
+    maxWidth: '100%',
+  },
   statGrid: {
     marginTop: 14,
     marginBottom: 18,
   },
   welcomeStrip: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 18,
+    flexDirection: 'column',
+    alignItems: 'stretch',
+    justifyContent: 'center',
+    gap: 14,
     backgroundColor: 'rgba(215,168,62,0.09)',
     borderColor: 'rgba(215,168,62,0.30)',
     borderWidth: 1,
