@@ -113,6 +113,11 @@ async function request<T>(
     Object.assign(error, { status: response.status });
     throw error;
   }
+  if (typeof body !== 'object' || body === null) {
+    throw new Error(
+      'Smart Seva received a non-JSON response. Check that Render is running the mobile API with Start Command: gunicorn backend.app:app, then redeploy.',
+    );
+  }
   return { data: body as T, status: response.status };
 }
 
@@ -148,8 +153,15 @@ export async function signIn(email: string, password: string): Promise<StoredSes
     method: 'POST',
     body: JSON.stringify({ email: email.trim(), password }),
   });
-  if (!isAuthSession(data?.session) || !isUserProfile(data?.user)) {
-    throw new Error('Sign-in response was missing a valid session or user profile.');
+  if (!isAuthSession(data?.session)) {
+    throw new Error(
+      'The login API did not return a valid session. Check the Render API deployment and Supabase Auth settings.',
+    );
+  }
+  if (!isUserProfile(data?.user)) {
+    throw new Error(
+      'The login API returned a session but no Smart Seva user profile. Check that the Supabase users table contains this account.',
+    );
   }
   return { session: data.session, user: data.user };
 }
@@ -175,7 +187,9 @@ export async function signUp(
     !isUserProfile(data.user) ||
     typeof data.confirmation_required !== 'boolean'
   ) {
-    throw new Error('Sign-up response was missing a valid user profile.');
+    throw new Error(
+      'The signup API did not return a complete user profile. Check that Render is running gunicorn backend.app:app and that the Supabase users table is available.',
+    );
   }
   return data;
 }
