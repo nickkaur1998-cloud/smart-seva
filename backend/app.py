@@ -659,6 +659,7 @@ class MobileMarkupParser(HTMLParser):
             "href",
             "max",
             "maxlength",
+            "method",
             "min",
             "multiple",
             "name",
