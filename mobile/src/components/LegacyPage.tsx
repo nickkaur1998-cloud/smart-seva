@@ -36,9 +36,12 @@ type RenderContext = {
 export function LegacyPage({ content, path, fontScale, translated, onNavigate, onOpenExternal, onSubmit }: Props) {
   const { width } = useWindowDimensions();
   const compact = width < 680;
+  const centralAdminDashboard = path.split('?')[0] === '/admin';
+  // The Central Admin landing page is intentionally limited to its brand, greeting, and four action buttons.
+  const visibleContent = centralAdminDashboard ? content.slice(0, 3) : content;
   return (
-    <ScrollView contentContainerStyle={[styles.content, compact && styles.contentCompact]} keyboardShouldPersistTaps="handled">
-      {content.map((node, index) => (
+    <ScrollView contentContainerStyle={[styles.content, compact && styles.contentCompact, centralAdminDashboard && styles.adminDashboardContent]} keyboardShouldPersistTaps="handled">
+      {visibleContent.map((node, index) => (
         <PageNode
           key={`${path}-${index}`}
           node={node}
@@ -504,6 +507,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 15,
     paddingTop: 17,
     paddingBottom: 32,
+  },
+  adminDashboardContent: {
+    paddingBottom: 0,
   },
   section: {
     marginBottom: 7,
