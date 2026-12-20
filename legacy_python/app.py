@@ -1014,9 +1014,9 @@ def layout(content, title="Smart Seva"):
 
         {seva_bot_widget}
 
-        <footer>
+        {"" if request.path == "/admin" else """<footer>
             ੴ • Seva • Sangat • Chardi Kala
-        </footer>
+        </footer>"""}
         <script>
         function toggleTextSize() {{
             const enabled = document.body.classList.toggle("large-text");
