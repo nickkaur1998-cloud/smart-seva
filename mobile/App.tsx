@@ -104,6 +104,8 @@ export default function App() {
 }
 
 function SmartSevaApp() {
+  const { width: viewportWidth } = useWindowDimensions();
+  const compact = viewportWidth < 680;
   const [session, setSession] = useState<StoredSession | null>(null);
   const [page, setPage] = useState<MobilePage | null>(null);
   const [path, setPath] = useState('/dashboard');
