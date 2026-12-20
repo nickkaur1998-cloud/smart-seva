@@ -926,6 +926,8 @@ def layout(content, title="Smart Seva"):
         """
 
     logout_control = f"""<form method="POST" action="/logout" class="logout-form"><input type="hidden" name="csrf_token" value="{h(csrf_token())}"><button type="submit" class="nav-logout">Logout</button></form>"""
+
+    footer_html = "" if request.path == "/admin" else """<footer>ੴ • Seva • Sangat • Chardi Kala</footer>"""
     nav = nav.replace('<a href="/logout">Logout</a>', logout_control).replace('<a href="/logout">Log out</a>', logout_control)
 
     return f"""
@@ -1014,6 +1016,7 @@ def layout(content, title="Smart Seva"):
 
         {seva_bot_widget}
 
+        {footer_html}
 
         <script>
         function toggleTextSize() {{
