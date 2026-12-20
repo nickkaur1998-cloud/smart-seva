@@ -12,6 +12,7 @@ import {
   Text,
   TextInput,
   View,
+  useWindowDimensions,
 } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import {
@@ -401,7 +402,7 @@ function SmartSevaApp() {
     <SafeAreaView style={styles.safeArea}>
       <StarryBackground />
       <StatusBar style="light" />
-      <View style={styles.appHeader}>
+      <View style={[styles.appHeader, compact && styles.appHeaderCompact]}>
         <View style={styles.brandLine}>
           <View style={styles.headerBrandMark}>
             <Text style={styles.headerBrandSymbol}>ੴ</Text>
@@ -411,12 +412,12 @@ function SmartSevaApp() {
             <Text style={styles.welcome}>{session.user.name}</Text>
           </View>
         </View>
-        <View style={styles.headerActions}>
+        <View style={[styles.headerActions, compact && styles.headerActionsCompact]}>
           <Pressable
             accessibilityLabel={largeText ? 'Use standard text size' : 'Use larger text'}
             accessibilityRole="button"
             onPress={() => setLargeText((current) => !current)}
-            style={styles.headerActionButton}
+            style={[styles.headerActionButton, compact && styles.headerActionButtonCompact]}
           >
             <Text style={styles.headerAction}>{largeText ? 'A−' : 'A+'}</Text>
           </Pressable>
@@ -642,13 +643,21 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     flexWrap: 'wrap',
-    gap: 12,
+    gap: 14,
     paddingHorizontal: 22,
     paddingTop: 13,
     paddingBottom: 12,
     borderBottomWidth: 1,
     borderBottomColor: 'rgba(215,168,62,0.18)',
     backgroundColor: 'rgba(3,8,20,0.34)',
+  },
+  appHeaderCompact: {
+    flexDirection: 'column',
+    alignItems: 'stretch',
+    gap: 12,
+    paddingHorizontal: 15,
+    paddingTop: 10,
+    paddingBottom: 10,
   },
   brandLine: {
     flexDirection: 'row',
@@ -680,18 +689,28 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 6,
   },
+  headerActionsCompact: {
+    width: '100%',
+    justifyContent: 'space-between',
+    gap: 6,
+  },
   headerActionButton: {
     borderWidth: 1,
     borderColor: 'rgba(215,168,62,0.24)',
     backgroundColor: 'rgba(17,26,49,0.72)',
     borderRadius: 10,
   },
+  headerActionButtonCompact: {
+    flexGrow: 1,
+    alignItems: 'center',
+  },
   headerAction: {
     color: '#ffe7a1',
     fontSize: 12,
     fontWeight: '700',
-    paddingHorizontal: 10,
+    paddingHorizontal: 9,
     paddingVertical: 8,
+    textAlign: 'center',
   },
   navigation: {
     paddingHorizontal: 18,
