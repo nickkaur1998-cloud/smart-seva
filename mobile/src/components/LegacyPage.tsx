@@ -479,8 +479,12 @@ function SelectInput({
 }
 
 function flattenText(node: MobileMarkupNode): string {
-  if (typeof node === 'string') return node;
+  if (typeof node === 'string') return removeEmoji(node);
   return node.children.map(flattenText).join('');
+}
+
+function removeEmoji(value: string): string {
+  return value.replace(/[\\p{Extended_Pictographic}\\uFE0F\\u200D]/gu, '').replace(/\\s{2,}/g, ' ').trim();
 }
 
 const punjabi = new Map([
@@ -558,7 +562,7 @@ const styles = StyleSheet.create({
   expandableTriggerText: {
     color: '#ffe7a1',
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '800',
   },
   expandableChevron: {
     color: '#ffe7a1',
@@ -812,7 +816,8 @@ const styles = StyleSheet.create({
   subheading: {
     color: '#f8e7b4',
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: '800',
+    color: '#f3d58b',
     marginBottom: 8,
     lineHeight: 25,
   },
@@ -861,7 +866,7 @@ const styles = StyleSheet.create({
   link: {
     color: '#ffe7a1',
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '800',
     paddingVertical: 5,
   },
   label: {
@@ -898,7 +903,8 @@ const styles = StyleSheet.create({
   buttonText: {
     color: '#111827',
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '800',
+    letterSpacing: 0.2,
   },
   pressed: {
     opacity: 0.75,
