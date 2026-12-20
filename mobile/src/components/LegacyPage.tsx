@@ -220,6 +220,10 @@ function RenderNode({
     classes.has('stat-card') || classes.has('section-card');
   const isGrid = classes.has('grid') || classes.has('dashboard-action-grid') ||
     classes.has('recommended-seva-grid') || classes.has('admin-overview-grid');
+  if (classes.has('admin-activity-list')) {
+    return <ExpandableSection compact={context.compact} itemCount={children.length}>{childNodes}</ExpandableSection>;
+  }
+
   return (
     <View style={[
       styles.section,
@@ -244,6 +248,38 @@ function RenderNode({
             </View>
           ))
         : childNodes}
+    </View>
+  );
+}
+
+function ExpandableSection({
+  children,
+  compact,
+  itemCount,
+}: {
+  children: React.ReactNode[];
+  compact: boolean;
+  itemCount: number;
+}) {
+  const [expanded, setExpanded] = useState(false);
+  return (
+    <View style={styles.expandableSection}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ expanded }}
+        onPress={() => setExpanded((current) => !current)}
+        style={styles.expandableTrigger}
+      >
+        <Text style={styles.expandableTriggerText}>
+          {expanded ? 'Hide recent activity' : `Read recent activity · ${itemCount} updates`}
+        </Text>
+        <Text style={styles.expandableChevron}>{expanded ? '⌃' : '⌄'}</Text>
+      </Pressable>
+      {expanded ? (
+        <View style={[styles.expandableContent, compact && styles.expandableContentCompact]}>
+          {children}
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -458,6 +494,38 @@ const styles = StyleSheet.create({
     marginBottom: 7,
     minWidth: 0,
     width: '100%',
+  },
+  expandableSection: {
+    marginTop: 5,
+  },
+  expandableTrigger: {
+    minHeight: 43,
+    borderRadius: 11,
+    paddingHorizontal: 13,
+    paddingVertical: 10,
+    backgroundColor: 'rgba(215,168,62,0.09)',
+    borderWidth: 1,
+    borderColor: 'rgba(215,168,62,0.28)',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  expandableTriggerText: {
+    color: '#ffe7a1',
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  expandableChevron: {
+    color: '#ffe7a1',
+    fontSize: 20,
+    fontWeight: '700',
+    marginLeft: 10,
+  },
+  expandableContent: {
+    paddingTop: 8,
+  },
+  expandableContentCompact: {
+    paddingTop: 5,
   },
   card: {
     backgroundColor: 'rgba(13,23,44,0.88)',
