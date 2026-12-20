@@ -12,6 +12,7 @@ import {
   Text,
   TextInput,
   View,
+  useWindowDimensions,
 } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import {
@@ -103,6 +104,8 @@ export default function App() {
 }
 
 function SmartSevaApp() {
+  const { width: viewportWidth } = useWindowDimensions();
+  const compact = viewportWidth < 680;
   const [session, setSession] = useState<StoredSession | null>(null);
   const [page, setPage] = useState<MobilePage | null>(null);
   const [path, setPath] = useState('/dashboard');
@@ -401,16 +404,22 @@ function SmartSevaApp() {
     <SafeAreaView style={styles.safeArea}>
       <StarryBackground />
       <StatusBar style="light" />
-      <View style={styles.appHeader}>
+      <View style={[styles.appHeader, compact && styles.appHeaderCompact]}>
         <View style={styles.brandLine}>
-          <Text style={styles.eyebrow}>SMART SEVA</Text>
-          <Text style={styles.welcome}> · {session.user.name}</Text>
+          <View style={styles.headerBrandMark}>
+            <Text style={styles.headerBrandSymbol}>ੴ</Text>
+          </View>
+          <View>
+            <Text style={styles.eyebrow}>SMART SEVA</Text>
+            <Text style={styles.welcome}>{session.user.name}</Text>
+          </View>
         </View>
-        <View style={styles.headerActions}>
+        <View style={[styles.headerActions, compact && styles.headerActionsCompact]}>
           <Pressable
             accessibilityLabel={largeText ? 'Use standard text size' : 'Use larger text'}
             accessibilityRole="button"
             onPress={() => setLargeText((current) => !current)}
+            style={[styles.headerActionButton, compact && styles.headerActionButtonCompact]}
           >
             <Text style={styles.headerAction}>{largeText ? 'A−' : 'A+'}</Text>
           </Pressable>
@@ -418,13 +427,14 @@ function SmartSevaApp() {
             accessibilityLabel={translated ? 'Show English' : 'Translate to Punjabi'}
             accessibilityRole="button"
             onPress={() => setTranslated((current) => !current)}
+            style={[styles.headerActionButton, compact && styles.headerActionButtonCompact]}
           >
             <Text style={styles.headerAction}>{translated ? 'English' : 'ਪੰਜਾਬੀ'}</Text>
           </Pressable>
-          <Pressable accessibilityRole="button" disabled={busy} onPress={() => void navigate(path)}>
+          <Pressable accessibilityRole="button" disabled={busy} onPress={() => void navigate(path)} style={styles.headerActionButton}>
             <Text style={styles.headerAction}>Refresh</Text>
           </Pressable>
-          <Pressable accessibilityRole="button" onPress={() => void handleSignOut()}>
+          <Pressable accessibilityRole="button" onPress={() => void handleSignOut()} style={styles.headerActionButton}>
             <Text style={styles.headerAction}>Sign out</Text>
           </Pressable>
         </View>
@@ -634,13 +644,42 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 18,
+    flexWrap: 'wrap',
+    gap: 14,
+    paddingHorizontal: 22,
+    paddingTop: 13,
+    paddingBottom: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(215,168,62,0.18)',
+    backgroundColor: 'rgba(3,8,20,0.34)',
+  },
+  appHeaderCompact: {
+    flexDirection: 'column',
+    alignItems: 'stretch',
+    gap: 12,
+    paddingHorizontal: 15,
     paddingTop: 10,
-    paddingBottom: 8,
+    paddingBottom: 10,
   },
   brandLine: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 11,
+  },
+  headerBrandMark: {
+    width: 38,
+    height: 38,
+    borderRadius: 13,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(215,168,62,0.16)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,231,161,0.38)',
+  },
+  headerBrandSymbol: {
+    color: '#ffe7a1',
+    fontSize: 22,
+    fontWeight: '700',
   },
   welcome: {
     color: '#c8cede',
@@ -648,27 +687,46 @@ const styles = StyleSheet.create({
   },
   headerActions: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: 6,
+  },
+  headerActionsCompact: {
+    width: '100%',
+    justifyContent: 'space-between',
+    gap: 6,
+  },
+  headerActionButton: {
+    borderWidth: 1,
+    borderColor: 'rgba(215,168,62,0.24)',
+    backgroundColor: 'rgba(17,26,49,0.72)',
+    borderRadius: 10,
+  },
+  headerActionButtonCompact: {
+    flexGrow: 1,
+    alignItems: 'center',
   },
   headerAction: {
     color: '#ffe7a1',
     fontSize: 12,
     fontWeight: '700',
-    paddingHorizontal: 7,
+    paddingHorizontal: 9,
     paddingVertical: 8,
+    textAlign: 'center',
   },
   navigation: {
-    paddingHorizontal: 12,
-    paddingVertical: 9,
+    paddingHorizontal: 18,
+    paddingVertical: 12,
     alignItems: 'center',
   },
   navigationItem: {
     backgroundColor: 'rgba(17,26,49,0.9)',
     borderColor: 'rgba(215,168,62,0.2)',
     borderWidth: 1,
-    borderRadius: 10,
+    borderRadius: 11,
     marginHorizontal: 4,
-    paddingHorizontal: 11,
-    paddingVertical: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
   },
   navigationItemActive: {
     backgroundColor: 'rgba(215,168,62,0.2)',
@@ -712,6 +770,8 @@ const styles = StyleSheet.create({
   },
   pageContainer: {
     flex: 1,
+    width: '100%',
+    alignSelf: 'center',
   },
   qrCard: {
     alignSelf: 'center',

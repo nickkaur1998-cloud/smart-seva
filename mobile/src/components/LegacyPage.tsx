@@ -6,6 +6,7 @@ import {
   Text,
   TextInput,
   View,
+  useWindowDimensions,
 } from 'react-native';
 import type { MobileMarkupNode } from '../api';
 
@@ -28,11 +29,14 @@ type RenderContext = {
   onOpenExternal: (url: string) => void;
   fontScale: number;
   translated: boolean;
+  compact: boolean;
 };
 
 export function LegacyPage({ content, path, fontScale, translated, onNavigate, onOpenExternal, onSubmit }: Props) {
+  const { width } = useWindowDimensions();
+  const compact = width < 680;
   return (
-    <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+    <ScrollView contentContainerStyle={[styles.content, compact && styles.contentCompact]} keyboardShouldPersistTaps="handled">
       {content.map((node, index) => (
         <PageNode
           key={`${path}-${index}`}
@@ -42,6 +46,7 @@ export function LegacyPage({ content, path, fontScale, translated, onNavigate, o
           onOpenExternal={onOpenExternal}
           onSubmit={onSubmit}
           translated={translated}
+          compact={compact}
         />
       ))}
     </ScrollView>
@@ -55,6 +60,7 @@ function PageNode({
   onOpenExternal,
   onSubmit,
   translated,
+  compact,
 }: {
   node: MobileMarkupNode;
   fontScale: number;
@@ -62,6 +68,7 @@ function PageNode({
   onOpenExternal: Props['onOpenExternal'];
   onSubmit: Props['onSubmit'];
   translated: boolean;
+  compact: boolean;
 }) {
   return (
     <RenderNode
@@ -73,6 +80,7 @@ function PageNode({
         onOpenExternal,
         fontScale,
         translated,
+        compact,
       }}
       node={node}
       onSubmit={onSubmit}
@@ -97,6 +105,7 @@ function RenderNode({
     );
   }
   const { tag, attrs, children } = node;
+  const classes = new Set((attrs.class || '').split(/\s+/).filter(Boolean));
   const childNodes = children.map((child, index) => (
     <RenderNode
       context={context}
@@ -140,36 +149,61 @@ function RenderNode({
   }
   if (tag === 'a') {
     const href = attrs.href || '';
+    const activate = () => {
+      if (href.startsWith('/') && !href.startsWith('//')) context.onNavigate(href);
+      else if (href.startsWith('https://')) context.onOpenExternal(href);
+    };
+    if (classes.has('dashboard-action-card') || classes.has('button') || classes.has('recommended-seva-card')) {
+      return (
+        <Pressable onPress={activate} style={({ pressed }) => [
+          styles.linkCard,
+          classes.has('dashboard-action-card') && styles.actionCard,
+          pressed && styles.pressed,
+        ]}>
+          {childNodes}
+        </Pressable>
+      );
+    }
     return (
-      <Text
-        onPress={() => {
-          if (href.startsWith('/') && !href.startsWith('//')) context.onNavigate(href);
-          else if (href.startsWith('https://')) context.onOpenExternal(href);
-        }}
-        style={[styles.link, { fontSize: 14 * context.fontScale }]}
-      >
+      <Text onPress={activate} style={[styles.link, { fontSize: 14 * context.fontScale }]}>
         {translateText(children.map((child) => flattenText(child)).join(''), context.translated)}
       </Text>
     );
   }
   if (['h1', 'h2', 'h3', 'h4'].includes(tag)) {
     return (
-      <Text
-        style={[
-          tag === 'h1' ? styles.heading : styles.subheading,
-          { fontSize: (tag === 'h1' ? 26 : 18) * context.fontScale },
-        ]}
-      >
+      <Text style={[
+        tag === 'h1' ? styles.heading : styles.subheading,
+        tag === 'h2' && styles.sectionHeading,
+        { fontSize: (tag === 'h1' ? 30 : tag === 'h2' ? 21 : 16) * context.fontScale },
+      ]}>
         {childNodes}
       </Text>
     );
   }
-  if (['p', 'span', 'strong', 'em', 'small', 'code', 'th', 'td', 'li'].includes(tag)) {
+  if (tag === 'li') {
+    return <View style={styles.listItemText}><Text style={[styles.body, { fontSize: 14 * context.fontScale }]}>•  {childNodes}</Text></View>;
+  }
+  if (['p', 'span', 'strong', 'em', 'small', 'code', 'th', 'td'].includes(tag)) {
     return (
-      <Text style={[tag === 'small' ? styles.muted : styles.body, { fontSize: (tag === 'small' ? 13 : 14) * context.fontScale }]}>
+      <Text style={[
+        tag === 'small' || classes.has('muted') ? styles.muted : styles.body,
+        tag === 'strong' && styles.strong,
+        tag === 'em' && styles.emphasis,
+        classes.has('eyebrow') && styles.eyebrow,
+        classes.has('stat') && styles.stat,
+        classes.has('small') && styles.smallText,
+        { fontSize: (tag === 'small' ? 12 : classes.has('stat') ? 32 : 14) * context.fontScale },
+      ]}>
         {childNodes}
       </Text>
     );
+  }
+  if (classes.has('stat') || classes.has('eyebrow') || classes.has('small')) {
+    return <Text style={[
+      classes.has('stat') ? styles.stat : classes.has('eyebrow') ? styles.eyebrow : styles.smallText,
+      { fontSize: (classes.has('stat') ? 32 : 11) * context.fontScale },
+    ]}>{childNodes}</Text>;
   }
   if (tag === 'label') {
     return <View style={styles.label}>{childNodes}</View>;
@@ -178,8 +212,35 @@ function RenderNode({
   if (tag === 'tr') return <View style={styles.tableRow}>{childNodes}</View>;
   if (tag === 'option') return null;
 
-  const isCard = (attrs.class || '').split(/\s+/).includes('card');
-  return <View style={isCard ? styles.card : styles.section}>{childNodes}</View>;
+  if (tag === 'ul' || tag === 'ol') return <View style={styles.list}>{childNodes}</View>;
+
+  const isCard = classes.has('card') || classes.has('panel') ||
+    classes.has('stat-card') || classes.has('section-card');
+  const isGrid = classes.has('grid') || classes.has('dashboard-action-grid') ||
+    classes.has('recommended-seva-grid') || classes.has('admin-overview-grid');
+  return (
+    <View style={[
+      styles.section,
+      isCard && styles.card,
+      isGrid && styles.grid,
+      classes.has('dashboard-welcome-strip') && styles.welcomeStrip,
+      classes.has('section-heading-row') && styles.sectionHeadingRow,
+      classes.has('admin-upcoming-item') && styles.listItem,
+      classes.has('admin-activity-item') && styles.listItem,
+      classes.has('empty-state') && styles.emptyState,
+      classes.has('dashboard-quick-actions') && styles.quickActions,
+      classes.has('dashboard-stat-grid') && styles.statGrid,
+      context.compact && isGrid && styles.gridCompact,
+    ]}>
+      {isGrid
+        ? children.map((child, index) => (
+            <View key={`grid-cell-${index}`} style={styles.gridCell}>
+              <RenderNode context={context} node={child} onSubmit={onSubmit} />
+            </View>
+          ))
+        : childNodes}
+    </View>
+  );
 }
 
 function MobileForm({
@@ -204,6 +265,7 @@ function MobileForm({
     onOpenExternal: parentContext.onOpenExternal,
     fontScale: parentContext.fontScale,
     translated: parentContext.translated,
+    compact: parentContext.compact,
   };
   return (
     <View style={styles.form}>
@@ -375,19 +437,119 @@ function translateText(value: string, translated: boolean) {
 
 const styles = StyleSheet.create({
   content: {
-    padding: 18,
-    paddingBottom: 36,
+    width: '100%',
+    maxWidth: 1180,
+    alignSelf: 'center',
+    paddingHorizontal: 24,
+    paddingTop: 24,
+    paddingBottom: 48,
+  },
+  contentCompact: {
+    paddingHorizontal: 15,
+    paddingTop: 17,
+    paddingBottom: 32,
   },
   section: {
-    marginBottom: 10,
+    marginBottom: 7,
+    minWidth: 0,
+    width: '100%',
   },
   card: {
-    backgroundColor: 'rgba(11,16,32,0.86)',
-    borderColor: 'rgba(190,204,229,0.16)',
+    backgroundColor: 'rgba(13,23,44,0.88)',
+    borderColor: 'rgba(190,204,229,0.15)',
     borderWidth: 1,
-    borderRadius: 17,
-    marginBottom: 14,
-    padding: 17,
+    borderRadius: 18,
+    marginBottom: 13,
+    padding: 18,
+    shadowColor: '#000000',
+    shadowOpacity: 0.18,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 3,
+  },
+  grid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'stretch',
+    columnGap: 12,
+    rowGap: 12,
+  },
+  gridCell: {
+    flexGrow: 1,
+    flexBasis: 260,
+    minWidth: 0,
+    maxWidth: '100%',
+  },
+  gridCompact: {
+    flexDirection: 'column',
+    gap: 9,
+  },
+  statGrid: {
+    marginTop: 14,
+    marginBottom: 18,
+  },
+  welcomeStrip: {
+    flexDirection: 'column',
+    alignItems: 'stretch',
+    justifyContent: 'center',
+    gap: 14,
+    backgroundColor: 'rgba(215,168,62,0.09)',
+    borderColor: 'rgba(215,168,62,0.30)',
+    borderWidth: 1,
+    borderRadius: 20,
+    padding: 22,
+    marginBottom: 18,
+  },
+  quickActions: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 9,
+    marginVertical: 10,
+  },
+  actionCard: {
+    backgroundColor: 'rgba(13,23,44,0.92)',
+    borderColor: 'rgba(215,168,62,0.25)',
+    borderWidth: 1,
+    borderRadius: 15,
+    padding: 16,
+    marginBottom: 10,
+    minWidth: 180,
+  },
+  linkCard: {
+    alignSelf: 'stretch',
+    marginBottom: 10,
+  },
+  statCard: {
+    borderColor: 'rgba(215,168,62,0.25)',
+    backgroundColor: 'rgba(215,168,62,0.07)',
+  },
+  sectionHeadingRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
+    marginBottom: 12,
+  },
+  list: {
+    marginVertical: 6,
+    paddingLeft: 8,
+  },
+  listItemText: {
+    paddingVertical: 3,
+  },
+  listItem: {
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(190,204,229,0.12)',
+    paddingVertical: 12,
+  },
+  emptyState: {
+    borderWidth: 1,
+    borderStyle: 'dashed',
+    borderColor: 'rgba(215,168,62,0.34)',
+    borderRadius: 16,
+    padding: 22,
+    backgroundColor: 'rgba(13,23,44,0.55)',
   },
   form: {
     backgroundColor: 'rgba(11,16,32,0.86)',
@@ -398,22 +560,56 @@ const styles = StyleSheet.create({
     padding: 14,
   },
   heading: {
-    color: '#f8fafc',
-    fontSize: 26,
-    fontWeight: '700',
-    marginBottom: 10,
+    color: '#ffffff',
+    fontSize: 30,
+    fontWeight: '800',
+    letterSpacing: -0.7,
+    marginBottom: 8,
+    lineHeight: 37,
   },
   subheading: {
-    color: '#ffe7a1',
+    color: '#f8e7b4',
     fontSize: 18,
     fontWeight: '700',
-    marginBottom: 7,
+    marginBottom: 8,
+    lineHeight: 25,
+  },
+  sectionHeading: {
+    marginTop: 4,
+  },
+  eyebrow: {
+    color: '#d8b65e',
+    fontSize: 10,
+    fontWeight: '800',
+    letterSpacing: 1.7,
+    marginBottom: 5,
+  },
+  stat: {
+    color: '#ffe7a1',
+    fontSize: 32,
+    fontWeight: '800',
+    lineHeight: 40,
+    marginTop: 5,
+  },
+  smallText: {
+    color: '#9eabc4',
+    fontSize: 11,
+    fontWeight: '700',
+    letterSpacing: 0.8,
+  },
+  strong: {
+    fontWeight: '800',
+    color: '#ffffff',
+  },
+  emphasis: {
+    fontStyle: 'italic',
+    color: '#f4e6bf',
   },
   body: {
     color: '#e2e8f0',
     fontSize: 14,
     lineHeight: 21,
-    marginBottom: 6,
+    marginBottom: 5,
   },
   muted: {
     color: '#aeb8cc',

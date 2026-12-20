@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 
 const SESSION_KEY = 'smart-seva-session';
@@ -112,6 +113,11 @@ async function request<T>(
     Object.assign(error, { status: response.status });
     throw error;
   }
+  if (typeof body !== 'object' || body === null) {
+    throw new Error(
+      'Smart Seva received a non-JSON response. Check that Render is running the mobile API with Start Command: gunicorn backend.app:app, then redeploy.',
+    );
+  }
   return { data: body as T, status: response.status };
 }
 
@@ -147,8 +153,15 @@ export async function signIn(email: string, password: string): Promise<StoredSes
     method: 'POST',
     body: JSON.stringify({ email: email.trim(), password }),
   });
-  if (!isAuthSession(data?.session) || !isUserProfile(data?.user)) {
-    throw new Error('Sign-in response was missing a valid session or user profile.');
+  if (!isAuthSession(data?.session)) {
+    throw new Error(
+      'The login API did not return a valid session. Check the Render API deployment and Supabase Auth settings.',
+    );
+  }
+  if (!isUserProfile(data?.user)) {
+    throw new Error(
+      'The login API returned a session but no Smart Seva user profile. Check that the Supabase users table contains this account.',
+    );
   }
   return { session: data.session, user: data.user };
 }
@@ -174,17 +187,42 @@ export async function signUp(
     !isUserProfile(data.user) ||
     typeof data.confirmation_required !== 'boolean'
   ) {
-    throw new Error('Sign-up response was missing a valid user profile.');
+    throw new Error(
+      'The signup API did not return a complete user profile. Check that Render is running gunicorn backend.app:app and that the Supabase users table is available.',
+    );
   }
   return data;
 }
 
+async function getSessionValue(): Promise<string | null> {
+  if (Platform.OS === 'web') {
+    return typeof window === 'undefined' ? null : window.localStorage.getItem(SESSION_KEY);
+  }
+  return SecureStore.getItemAsync(SESSION_KEY);
+}
+
+async function setSessionValue(value: string): Promise<void> {
+  if (Platform.OS === 'web') {
+    if (typeof window !== 'undefined') window.localStorage.setItem(SESSION_KEY, value);
+    return;
+  }
+  await SecureStore.setItemAsync(SESSION_KEY, value);
+}
+
+async function removeSessionValue(): Promise<void> {
+  if (Platform.OS === 'web') {
+    if (typeof window !== 'undefined') window.localStorage.removeItem(SESSION_KEY);
+    return;
+  }
+  await SecureStore.deleteItemAsync(SESSION_KEY);
+}
+
 export async function saveSession(session: StoredSession) {
-  await SecureStore.setItemAsync(SESSION_KEY, JSON.stringify(session));
+  await setSessionValue(JSON.stringify(session));
 }
 
 export async function readStoredSession(): Promise<StoredSession | null> {
-  const saved = await SecureStore.getItemAsync(SESSION_KEY);
+  const saved = await getSessionValue();
   if (!saved) return null;
   try {
     const parsed: unknown = JSON.parse(saved);
@@ -199,15 +237,15 @@ export async function readStoredSession(): Promise<StoredSession | null> {
       return { session: parsed.session, user: parsed.user };
     }
   } catch {
-    await SecureStore.deleteItemAsync(SESSION_KEY);
+    await removeSessionValue();
     throw new Error('Saved sign-in data was invalid. Please sign in again.');
   }
-  await SecureStore.deleteItemAsync(SESSION_KEY);
+  await removeSessionValue();
   return null;
 }
 
 export async function clearStoredSession() {
-  await SecureStore.deleteItemAsync(SESSION_KEY);
+  await removeSessionValue();
 }
 
 async function refreshSession(current: StoredSession): Promise<StoredSession> {
