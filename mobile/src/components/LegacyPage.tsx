@@ -175,7 +175,9 @@ function RenderNode({
       <Text style={[
         tag === 'h1' ? styles.heading : styles.subheading,
         tag === 'h2' && styles.sectionHeading,
-        { fontSize: (tag === 'h1' ? 30 : tag === 'h2' ? 21 : 16) * context.fontScale },
+        context.compact && tag === 'h1' && styles.headingCompact,
+        context.compact && tag === 'h2' && styles.subheadingCompact,
+        { fontSize: (tag === 'h1' ? (context.compact ? 24 : 30) : tag === 'h2' ? (context.compact ? 19 : 21) : 16) * context.fontScale },
       ]}>
         {childNodes}
       </Text>
@@ -193,7 +195,7 @@ function RenderNode({
         classes.has('eyebrow') && styles.eyebrow,
         classes.has('stat') && styles.stat,
         classes.has('small') && styles.smallText,
-        { fontSize: (tag === 'small' ? 12 : classes.has('stat') ? 32 : 14) * context.fontScale },
+        { fontSize: (tag === 'small' ? 12 : classes.has('stat') ? (context.compact ? 26 : 32) : 14) * context.fontScale },
       ]}>
         {childNodes}
       </Text>
@@ -202,7 +204,7 @@ function RenderNode({
   if (classes.has('stat') || classes.has('eyebrow') || classes.has('small')) {
     return <Text style={[
       classes.has('stat') ? styles.stat : classes.has('eyebrow') ? styles.eyebrow : styles.smallText,
-      { fontSize: (classes.has('stat') ? 32 : 11) * context.fontScale },
+      { fontSize: (classes.has('stat') ? (context.compact ? 26 : 32) : 11) * context.fontScale },
     ]}>{childNodes}</Text>;
   }
   if (tag === 'label') {
@@ -222,8 +224,11 @@ function RenderNode({
     <View style={[
       styles.section,
       isCard && styles.card,
+      context.compact && isCard && styles.cardCompact,
+      context.compact && styles.compactSection,
       isGrid && styles.grid,
       classes.has('dashboard-welcome-strip') && styles.welcomeStrip,
+      context.compact && classes.has('dashboard-welcome-strip') && styles.welcomeStripCompact,
       classes.has('section-heading-row') && styles.sectionHeadingRow,
       classes.has('admin-upcoming-item') && styles.listItem,
       classes.has('admin-activity-item') && styles.listItem,
@@ -484,6 +489,27 @@ const styles = StyleSheet.create({
     flexDirection: 'column',
     gap: 9,
   },
+  compactSection: {
+    minWidth: 0,
+    maxWidth: '100%',
+  },
+  cardCompact: {
+    padding: 13,
+    borderRadius: 14,
+    marginBottom: 10,
+  },
+  welcomeStripCompact: {
+    padding: 15,
+    borderRadius: 15,
+    gap: 10,
+  },
+  headingCompact: {
+    lineHeight: 30,
+    letterSpacing: -0.35,
+  },
+  subheadingCompact: {
+    lineHeight: 23,
+  },
   statGrid: {
     marginTop: 14,
     marginBottom: 18,
@@ -513,7 +539,7 @@ const styles = StyleSheet.create({
     borderRadius: 15,
     padding: 16,
     marginBottom: 10,
-    minWidth: 180,
+    minWidth: 0,
   },
   linkCard: {
     alignSelf: 'stretch',
