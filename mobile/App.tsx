@@ -425,7 +425,7 @@ function SmartSevaApp() {
             accessibilityLabel={translated ? 'Show English' : 'Translate to Punjabi'}
             accessibilityRole="button"
             onPress={() => setTranslated((current) => !current)}
-            style={styles.headerActionButton}
+            style={[styles.headerActionButton, compact && styles.headerActionButtonCompact]}
           >
             <Text style={styles.headerAction}>{translated ? 'English' : 'ਪੰਜਾਬੀ'}</Text>
           </Pressable>
