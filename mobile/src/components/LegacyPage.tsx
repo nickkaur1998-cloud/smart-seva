@@ -239,7 +239,7 @@ function RenderNode({
     ]}>
       {isGrid
         ? children.map((child, index) => (
-            <View key={`grid-cell-${index}`} style={styles.gridCell}>
+            <View key={`grid-cell-${index}`} style={[styles.gridCell, context.compact && styles.gridCellCompact]}>
               <RenderNode context={context} node={child} onSubmit={onSubmit} />
             </View>
           ))
@@ -488,6 +488,11 @@ const styles = StyleSheet.create({
   gridCompact: {
     flexDirection: 'column',
     gap: 9,
+  },
+  gridCellCompact: {
+    flexBasis: 'auto',
+    flexGrow: 0,
+    width: '100%',
   },
   compactSection: {
     minWidth: 0,
