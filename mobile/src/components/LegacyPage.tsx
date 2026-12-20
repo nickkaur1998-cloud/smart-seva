@@ -191,7 +191,7 @@ function RenderNode({
   if (tag === 'li') {
     return <View style={styles.listItemText}><Text style={[styles.body, { fontSize: 14 * context.fontScale }]}>•  {childNodes}</Text></View>;
   }
-  if (['p', 'span', 'strong', 'em', 'small', 'code', 'th', 'td'].includes(tag)) {
+  if (['p', 'span', 'strong', 'em', 'small', 'code'].includes(tag)) {
     return (
       <Text style={[
         tag === 'small' || classes.has('muted') ? styles.muted : styles.body,
