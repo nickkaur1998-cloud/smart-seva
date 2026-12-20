@@ -418,14 +418,19 @@ function SmartSevaApp() {
             >
               <Text style={styles.hamburgerText}>☰</Text>
             </Pressable>
-            <View style={styles.brandLine}>
+            <View style={[styles.brandLine, styles.mobileBrandCentered]}>
               <View style={styles.headerBrandMark}>
-                <Text style={styles.headerBrandSymbol}>ੴ</Text>
+                <Text style={styles.headerBrandSymbol}>☬</Text>
               </View>
               <View style={styles.mobileBrandText}>
-                <Text style={styles.eyebrow}>SMART SEVA</Text>
-                <Text numberOfLines={1} style={styles.welcome}>{session.user.name}</Text>
+                <Text style={styles.mobileBrandTitle}>Smart Seva</Text>
+                <Text numberOfLines={1} style={styles.welcome}>
+                  {session.user.role === 'admin' ? 'Central Admin' : session.user.name}
+                </Text>
               </View>
+            </View>
+            <View style={styles.mobileProfile}>
+              <Text style={styles.mobileProfileIcon}>●</Text>
             </View>
           </View>
         ) : (
@@ -729,6 +734,32 @@ const styles = StyleSheet.create({
   mobileBrandText: {
     flexShrink: 1,
     minWidth: 0,
+  },
+  mobileBrandCentered: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 8,
+  },
+  mobileBrandTitle: {
+    color: '#f5c66b',
+    fontSize: 17,
+    fontWeight: '800',
+    letterSpacing: 0.3,
+  },
+  mobileProfile: {
+    width: 42,
+    height: 42,
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(255,231,161,0.12)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,231,161,0.35)',
+  },
+  mobileProfileIcon: {
+    color: '#f5c66b',
+    fontSize: 18,
   },
   hamburgerButton: {
     width: 42,
