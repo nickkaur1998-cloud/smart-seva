@@ -6064,204 +6064,39 @@ def admin():
 
     return layout(
         f"""
-        <div class="container">
-
-            <h1>
-                🛡 Admin Dashboard
-            </h1>
-
-            <p class="muted">
-                Manage seva opportunities and verify
-                student service hours.
-            </p>
-
-            <!-- =========================================
-                 STATISTICS
-                 ========================================= -->
-
-            <div class="grid">
-
-                <div class="card">
-
-                    <div class="small">
-                        STUDENTS
-                    </div>
-
-                    <div class="stat">
-                        {student_count}
-                    </div>
-
-                </div>
-
-                <div class="card">
-
-                    <div class="small">
-                        SEVA OPPORTUNITIES
-                    </div>
-
-                    <div class="stat">
-                        {seva_count}
-                    </div>
-
-                </div>
-
-                <div class="card">
-
-                    <div class="small">
-                        PENDING APPROVALS
-                    </div>
-
-                    <div class="stat">
-                        {pending_count}
-                    </div>
-
-                </div>
-
-                <div class="card">
-
-                    <div class="small">
-                        APPROVED HOURS
-                    </div>
-
-                    <div class="stat">
-                        {round(float(approved_hours or 0), 2)}
-                    </div>
-
-                </div>
-
-            </div>
-
-
-            <div class="admin-quick-actions">
-                <a class="button dark-button" href="#pending-approvals">Review approvals ({pending_count})</a>
-                <a class="button dark-button" href="/admin/activity-log">View activity log</a>
-                <a class="button dark-button" href="/impact">Community impact</a>
-            </div>
-
-            <section class="card admin-overview-panel admin-management-launcher">
-                <div class="section-heading-row">
-                    <div><span class="eyebrow">ADMIN TOOLS</span><h2>Manage Smart Seva</h2></div>
-                </div>
-                <p class="muted">Choose a section to create, update, and manage its listings.</p>
-                <div class="admin-management-buttons">
-                    <a class="button" href="/admin/seva">Manage Seva <span aria-hidden="true">→</span></a>
-                    <a class="button" href="/admin/paath">Manage Paath <span aria-hidden="true">→</span></a>
-                    <a class="button" href="/admin/pantry">Manage Pantry <span aria-hidden="true">→</span></a>
-                    <a class="button" href="/admin/events">Manage Special Events <span aria-hidden="true">→</span></a>
-                </div>
+        <div class="container admin-mobile-dashboard">
+            <section class="dashboard-brand">
+                <div class="dashboard-brand-mark">☬</div>
+                <h1>Smart Seva</h1>
+                <p>Central Admin</p>
             </section>
-
-            <div class="admin-overview-grid">
-                <section class="card admin-overview-panel">
-                    <div class="section-heading-row"><div><span class="eyebrow">LATEST CHANGES</span><h2>Recent Activity</h2></div><a href="/admin/activity-log">Full log →</a></div>
-                    <div class="admin-activity-list">{admin_activity_html}</div>
-                </section>
-            </div>
-
-            <!-- =========================================
-                 APPROVALS
-                 ========================================= -->
-
-            <div class="card" id="pending-approvals">
-
-                <h2>
-                    ⏳ Hours Awaiting Approval
-                </h2>
-
-                <div style="overflow-x:auto">
-
-                    <table>
-
-                        <tr>
-
-                            <th>
-                                <input type="checkbox" id="bulk-select-all" aria-label="Select all pending hours">
-                            </th>
-
-                            <th>
-                                Student
-                            </th>
-
-                            <th>
-                                Seva
-                            </th>
-
-                            <th>
-                                Date
-                            </th>
-
-                            <th>
-                                Hours
-                            </th>
-
-                            <th>
-                                Action
-                            </th>
-
-                        </tr>
-
-                        {pending_rows}
-
-                    </table>
-
-                    <form id="bulk-hours-form" method="POST" action="/admin/bulk-hours" class="action-panel" style="margin-top:12px">
-                        <input type="hidden" name="csrf_token" value="{token}">
-                        <button type="submit" name="action" value="approve">Approve selected</button>
-                        <button type="submit" name="action" value="reject" class="danger" onclick="return confirm('Reject all selected hours?');">Reject selected</button>
-                    </form>
-                    <script>
-                    document.getElementById("bulk-select-all").addEventListener("change", function (e) {{
-                        document.querySelectorAll(".bulk-check").forEach(function (box) {{ box.checked = e.target.checked; }});
-                    }});
-                    </script>
-
-                </div>
-
-            </div>
-
-
-            <!-- =========================================
-                 STUDENTS
-                 ========================================= -->
-
-            <div class="card">
-
-                <h2>
-                    👥 Students
-                </h2>
-
-                <div style="overflow-x:auto">
-
-                    <table>
-
-                        <tr>
-
-                            <th>
-                                Name
-                            </th>
-
-                            <th>
-                                Email
-                            </th>
-
-                            <th>
-                                Hours
-                            </th>
-
-                            <th>
-                                Progress
-                            </th>
-
-                        </tr>
-
-                        {student_rows}
-
-                    </table>
-
-                </div>
-
-            </div>
-
+            <section class="dashboard-greeting">
+                <p class="dashboard-greeting-kicker">Sat Sri Akal,</p>
+                <h2>Central Admin</h2>
+                <p class="dashboard-blessing">ਵਾਹਿਗੁਰੂ ਜੀ ਕਾ ਖਾਲਸਾ, ਵਾਹਿਗੁਰੂ ਜੀ ਕੀ ਫਤਿਹ 🙏</p>
+            </section>
+            <section class="dashboard-actions">
+                <a class="dashboard-action-card" href="/admin/seva">
+                    <span class="dashboard-action-icon">＋</span>
+                    <span class="dashboard-action-label">Create Seva</span>
+                    <span class="dashboard-action-arrow">›</span>
+                </a>
+                <a class="dashboard-action-card" href="/admin/seva">
+                    <span class="dashboard-action-icon">▤</span>
+                    <span class="dashboard-action-label">Review approvals ({pending_count})</span>
+                    <span class="dashboard-action-arrow">›</span>
+                </a>
+                <a class="dashboard-action-card" href="/admin/activity-log">
+                    <span class="dashboard-action-icon">▣</span>
+                    <span class="dashboard-action-label">View activity log</span>
+                    <span class="dashboard-action-arrow">›</span>
+                </a>
+                <a class="dashboard-action-card" href="/impact">
+                    <span class="dashboard-action-icon">♟</span>
+                    <span class="dashboard-action-label">Community impact</span>
+                    <span class="dashboard-action-arrow">›</span>
+                </a>
+            </section>
         </div>
         """,
         "Admin"
