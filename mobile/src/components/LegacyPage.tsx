@@ -484,7 +484,7 @@ function flattenText(node: MobileMarkupNode): string {
 }
 
 function removeEmoji(value: string): string {
-  return value.replace(/[\\p{Extended_Pictographic}\\uFE0F\\u200D]/gu, '').replace(/\\s{2,}/g, ' ').trim();
+  return value.replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, '').replace(/\s{2,}/g, ' ').trim();
 }
 
 const punjabi = new Map([
