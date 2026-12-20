@@ -416,11 +416,11 @@ function SmartSevaApp() {
               onPress={() => setMenuOpen(true)}
               style={styles.hamburgerButton}
             >
-              <Text style={styles.hamburgerText}>☰</Text>
+              <Text style={styles.hamburgerText}>MENU</Text>
             </Pressable>
             <View style={[styles.brandLine, styles.mobileBrandCentered]}>
               <View style={styles.headerBrandMark}>
-                <Text style={styles.headerBrandSymbol}>☬</Text>
+                <Text style={styles.headerBrandSymbol}>ੴ</Text>
               </View>
               <View style={styles.mobileBrandText}>
                 <Text style={styles.mobileBrandTitle}>Smart Seva</Text>
@@ -430,7 +430,7 @@ function SmartSevaApp() {
               </View>
             </View>
             <View style={styles.mobileProfile}>
-              <Text style={styles.mobileProfileIcon}>●</Text>
+              
             </View>
           </View>
         ) : (
@@ -507,7 +507,7 @@ function SmartSevaApp() {
                 <Text style={styles.drawerToolText}>{translated ? 'English' : 'ਪੰਜਾਬੀ'}</Text>
               </Pressable>
               <Pressable accessibilityRole="button" disabled={busy} onPress={() => { setMenuOpen(false); void navigate(path); }} style={styles.drawerToolButton}>
-                <Text style={styles.drawerToolText}>↻  Refresh page</Text>
+                <Text style={styles.drawerToolText}>Refresh page</Text>
               </Pressable>
               <Pressable accessibilityRole="button" onPress={() => { setMenuOpen(false); void handleSignOut(); }} style={styles.drawerToolButton}>
                 <Text style={styles.drawerSignOut}>Sign out</Text>
@@ -620,13 +620,13 @@ const styles = StyleSheet.create({
   eyebrow: {
     color: '#ffe7a1',
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '800',
     letterSpacing: 1.8,
   },
   title: {
     color: '#f8fafc',
     fontSize: 31,
-    fontWeight: '700',
+    fontWeight: '800',
     letterSpacing: -0.5,
     marginTop: 8,
   },
@@ -667,7 +667,7 @@ const styles = StyleSheet.create({
   primaryButtonText: {
     color: '#111827',
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '800',
   },
   buttonDisabled: {
     opacity: 0.55,
@@ -688,7 +688,7 @@ const styles = StyleSheet.create({
   authToggleText: {
     color: '#ffe7a1',
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '800',
     textAlign: 'center',
   },
   error: {
