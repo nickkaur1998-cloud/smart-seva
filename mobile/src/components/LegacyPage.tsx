@@ -223,7 +223,26 @@ function RenderNode({
     return <View style={styles.label}>{childNodes}</View>;
   }
   if (tag === 'br' || tag === 'hr') return <View style={styles.divider} />;
-  if (tag === 'tr') return <View style={styles.tableRow}>{childNodes}</View>;
+  if (tag === 'table') {
+    return (
+      <ScrollView horizontal showsHorizontalScrollIndicator style={styles.tableScroll}>
+        <View style={styles.dataTable}>{childNodes}</View>
+      </ScrollView>
+    );
+  }
+  if (tag === 'thead' || tag === 'tbody' || tag === 'tfoot') {
+    return <View>{childNodes}</View>;
+  }
+  if (tag === 'tr') {
+    return <View style={styles.tableRow}>{childNodes}</View>;
+  }
+  if (tag === 'th' || tag === 'td') {
+    return (
+      <View style={[styles.tableCell, tag === 'th' && styles.tableHeaderCell]}>
+        {childNodes}
+      </View>
+    );
+  }
   if (tag === 'option') return null;
 
   if (tag === 'ul' || tag === 'ol') return <View style={styles.list}>{childNodes}</View>;
@@ -903,9 +922,37 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.1)',
     marginVertical: 10,
   },
+  tableScroll: {
+    width: '100%',
+    marginVertical: 8,
+  },
+  dataTable: {
+    minWidth: 900,
+    borderWidth: 1,
+    borderColor: 'rgba(226,235,255,0.18)',
+    borderRadius: 12,
+    overflow: 'hidden',
+    backgroundColor: 'rgba(10,20,39,0.38)',
+  },
   tableRow: {
+    flexDirection: 'row',
+    alignItems: 'stretch',
     borderBottomWidth: 1,
     borderBottomColor: 'rgba(255,255,255,0.12)',
-    paddingVertical: 8,
+    minHeight: 54,
+  },
+  tableCell: {
+    width: 128,
+    minHeight: 54,
+    justifyContent: 'center',
+    paddingHorizontal: 10,
+    paddingVertical: 9,
+    borderRightWidth: 1,
+    borderRightColor: 'rgba(255,255,255,0.08)',
+  },
+  tableHeaderCell: {
+    backgroundColor: 'rgba(215,168,62,0.16)',
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(215,168,62,0.38)',
   },
 });
