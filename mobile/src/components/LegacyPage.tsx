@@ -6,6 +6,7 @@ import {
   Text,
   TextInput,
   View,
+  useWindowDimensions,
 } from 'react-native';
 import type { MobileMarkupNode } from '../api';
 
@@ -28,11 +29,14 @@ type RenderContext = {
   onOpenExternal: (url: string) => void;
   fontScale: number;
   translated: boolean;
+  compact: boolean;
 };
 
 export function LegacyPage({ content, path, fontScale, translated, onNavigate, onOpenExternal, onSubmit }: Props) {
+  const { width } = useWindowDimensions();
+  const compact = width < 680;
   return (
-    <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+    <ScrollView contentContainerStyle={[styles.content, compact && styles.contentCompact]} keyboardShouldPersistTaps="handled">
       {content.map((node, index) => (
         <PageNode
           key={`${path}-${index}`}
@@ -42,6 +46,7 @@ export function LegacyPage({ content, path, fontScale, translated, onNavigate, o
           onOpenExternal={onOpenExternal}
           onSubmit={onSubmit}
           translated={translated}
+          compact={compact}
         />
       ))}
     </ScrollView>
@@ -55,6 +60,7 @@ function PageNode({
   onOpenExternal,
   onSubmit,
   translated,
+  compact,
 }: {
   node: MobileMarkupNode;
   fontScale: number;
@@ -62,6 +68,7 @@ function PageNode({
   onOpenExternal: Props['onOpenExternal'];
   onSubmit: Props['onSubmit'];
   translated: boolean;
+  compact: boolean;
 }) {
   return (
     <RenderNode
@@ -73,6 +80,7 @@ function PageNode({
         onOpenExternal,
         fontScale,
         translated,
+        compact,
       }}
       node={node}
       onSubmit={onSubmit}
@@ -173,7 +181,10 @@ function RenderNode({
       </Text>
     );
   }
-  if (['p', 'span', 'strong', 'em', 'small', 'code', 'th', 'td', 'li'].includes(tag)) {
+  if (tag === 'li') {
+    return <View style={styles.listItemText}><Text style={[styles.body, { fontSize: 14 * context.fontScale }]}>•  {childNodes}</Text></View>;
+  }
+  if (['p', 'span', 'strong', 'em', 'small', 'code', 'th', 'td'].includes(tag)) {
     return (
       <Text style={[
         tag === 'small' || classes.has('muted') ? styles.muted : styles.body,
@@ -202,7 +213,6 @@ function RenderNode({
   if (tag === 'option') return null;
 
   if (tag === 'ul' || tag === 'ol') return <View style={styles.list}>{childNodes}</View>;
-  if (tag === 'li') return <Text style={[styles.body, styles.listItemText]}>•  {childNodes}</Text>;
 
   const isCard = classes.has('card') || classes.has('panel') ||
     classes.has('stat-card') || classes.has('section-card');
@@ -220,6 +230,7 @@ function RenderNode({
       classes.has('empty-state') && styles.emptyState,
       classes.has('dashboard-quick-actions') && styles.quickActions,
       classes.has('dashboard-stat-grid') && styles.statGrid,
+      context.compact && isGrid && styles.gridCompact,
     ]}>
       {isGrid
         ? children.map((child, index) => (
@@ -254,6 +265,7 @@ function MobileForm({
     onOpenExternal: parentContext.onOpenExternal,
     fontScale: parentContext.fontScale,
     translated: parentContext.translated,
+    compact: parentContext.compact,
   };
   return (
     <View style={styles.form}>
@@ -426,23 +438,30 @@ function translateText(value: string, translated: boolean) {
 const styles = StyleSheet.create({
   content: {
     width: '100%',
+    width: '100%',
     maxWidth: 1180,
     alignSelf: 'center',
-    paddingHorizontal: 22,
-    paddingTop: 26,
-    paddingBottom: 54,
+    paddingHorizontal: 24,
+    paddingTop: 24,
+    paddingBottom: 48,
+  },
+  contentCompact: {
+    paddingHorizontal: 15,
+    paddingTop: 17,
+    paddingBottom: 32,
   },
   section: {
-    marginBottom: 12,
+    marginBottom: 7,
     minWidth: 0,
+    width: '100%',
   },
   card: {
     backgroundColor: 'rgba(13,23,44,0.88)',
     borderColor: 'rgba(190,204,229,0.15)',
     borderWidth: 1,
     borderRadius: 18,
-    marginBottom: 15,
-    padding: 20,
+    marginBottom: 13,
+    padding: 18,
     shadowColor: '#000000',
     shadowOpacity: 0.18,
     shadowRadius: 16,
@@ -459,8 +478,12 @@ const styles = StyleSheet.create({
   gridCell: {
     flexGrow: 1,
     flexBasis: 260,
-    minWidth: 220,
+    minWidth: 0,
     maxWidth: '100%',
+  },
+  gridCompact: {
+    flexDirection: 'column',
+    gap: 9,
   },
   statGrid: {
     marginTop: 14,
@@ -587,7 +610,7 @@ const styles = StyleSheet.create({
     color: '#e2e8f0',
     fontSize: 14,
     lineHeight: 21,
-    marginBottom: 6,
+    marginBottom: 5,
   },
   muted: {
     color: '#aeb8cc',
