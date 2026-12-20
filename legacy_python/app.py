@@ -6133,201 +6133,30 @@ def admin():
 
 
             <div class="admin-quick-actions">
-                <a class="button" href="#create-seva">＋ Create Seva</a>
                 <a class="button dark-button" href="#pending-approvals">Review approvals ({pending_count})</a>
                 <a class="button dark-button" href="/admin/activity-log">View activity log</a>
                 <a class="button dark-button" href="/impact">Community impact</a>
             </div>
 
+            <section class="card admin-overview-panel admin-management-launcher">
+                <div class="section-heading-row">
+                    <div><span class="eyebrow">ADMIN TOOLS</span><h2>Manage Smart Seva</h2></div>
+                </div>
+                <p class="muted">Choose a section to create, update, and manage its listings.</p>
+                <div class="admin-management-buttons">
+                    <a class="button" href="/admin/seva">Manage Seva <span aria-hidden="true">→</span></a>
+                    <a class="button" href="/admin/paath">Manage Paath <span aria-hidden="true">→</span></a>
+                    <a class="button" href="/admin/pantry">Manage Pantry <span aria-hidden="true">→</span></a>
+                    <a class="button" href="/admin/events">Manage Special Events <span aria-hidden="true">→</span></a>
+                </div>
+            </section>
+
             <div class="admin-overview-grid">
-                <section class="card admin-overview-panel">
-                    <div class="section-heading-row"><div><span class="eyebrow">COMING UP</span><h2>Upcoming Seva</h2></div><a href="/admin/seva">Manage all →</a></div>
-                    <div class="admin-upcoming-list">{admin_upcoming_html}</div>
-                </section>
                 <section class="card admin-overview-panel">
                     <div class="section-heading-row"><div><span class="eyebrow">LATEST CHANGES</span><h2>Recent Activity</h2></div><a href="/admin/activity-log">Full log →</a></div>
                     <div class="admin-activity-list">{admin_activity_html}</div>
                 </section>
             </div>
-
-            <!-- =========================================
-                 CREATE SEVA
-                 ========================================= -->
-
-            <div class="card" id="create-seva">
-
-                <h2>
-                    ➕ Create Seva Opportunity
-                </h2>
-
-                <form
-                    method="POST"
-                    action="/admin/create-seva"
-                >
-
-                    <input
-                        type="hidden"
-                        name="csrf_token"
-                        value="{token}"
-                    >
-
-                    <label>
-                        Title
-                    </label>
-
-                    <input
-                        name="title"
-                        maxlength="150"
-                        placeholder="Community Kitchen"
-                        required
-                    >
-
-                    <label>
-                        Description
-                    </label>
-
-                    <textarea
-                        name="description"
-                        maxlength="1000"
-                        placeholder="Describe the seva opportunity..."
-                        required
-                    ></textarea>
-
-                    <label>
-                        Location
-                    </label>
-
-                    <input
-                        name="location"
-                        maxlength="250"
-                        placeholder="Gurdwara / Community Center"
-                        required
-                    >
-
-                    <div class="grid">
-
-                        <div>
-
-                            <label>
-                                Date
-                            </label>
-
-                            <input
-                                type="date"
-                                name="date"
-                                required
-                            >
-
-                        </div>
-
-                        <div>
-
-                            <label>
-                                Start Time
-                            </label>
-
-                            <input
-                                type="time"
-                                name="start_time"
-                                required
-                            >
-
-                        </div>
-
-                        <div>
-
-                            <label>
-                                End Time
-                            </label>
-
-                            <input
-                                type="time"
-                                name="end_time"
-                                required
-                            >
-
-                        </div>
-
-                        <div>
-
-                            <label>
-                                Volunteer Spots
-                            </label>
-
-                            <input
-                                type="number"
-                                name="max_volunteers"
-                                min="0"
-                                max="1000"
-                                value="10"
-                                required
-                            >
-
-                            <p class="small">Choose a limit such as 10 or 15. Enter 0 for unlimited signups.</p>
-
-                        </div>
-
-                    </div>
-
-                    <button>
-                        Create Seva
-                    </button>
-
-                </form>
-
-            </div>
-
-
-            <!-- =========================================
-                 SEVA MANAGEMENT
-                 ========================================= -->
-
-            <div class="card">
-
-                <h2>
-                    📋 Seva Opportunities
-                </h2>
-
-                <div style="overflow-x:auto">
-
-                    <table>
-
-                        <tr>
-
-                            <th>
-                                Title
-                            </th>
-
-                            <th>
-                                Date
-                            </th>
-
-                            <th>
-                                Location
-                            </th>
-
-                            <th>
-                                Capacity
-                            </th>
-
-                            <th>
-                                Status
-                            </th>
-
-                            <th>
-                                Action
-                            </th>
-
-                        </tr>
-
-                        {seva_rows}
-
-                    </table>
-
-                </div>
-
-            </div>
-
 
             <!-- =========================================
                  APPROVALS
