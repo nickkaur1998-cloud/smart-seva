@@ -894,8 +894,8 @@ const styles = StyleSheet.create({
     gap: 11,
   },
   headerBrandMark: {
-    width: 38,
-    height: 38,
+    width: 48,
+    height: 48,
     borderRadius: 13,
     alignItems: 'center',
     justifyContent: 'center',
@@ -905,7 +905,7 @@ const styles = StyleSheet.create({
   },
   headerBrandSymbol: {
     color: '#ffe7a1',
-    fontSize: 22,
+    fontSize: 29,
     fontWeight: '700',
   },
   welcome: {
