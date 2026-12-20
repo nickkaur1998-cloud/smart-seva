@@ -104,7 +104,7 @@ function RenderNode({
   if (typeof node === 'string') {
     return (
       <Text style={[styles.body, { fontSize: 14 * context.fontScale }]}>
-        {translateText(node, context.translated)}
+        {removeEmoji(translateText(node, context.translated))}
       </Text>
     );
   }
