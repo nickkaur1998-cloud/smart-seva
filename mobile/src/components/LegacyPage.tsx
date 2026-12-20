@@ -438,7 +438,6 @@ function translateText(value: string, translated: boolean) {
 const styles = StyleSheet.create({
   content: {
     width: '100%',
-    width: '100%',
     maxWidth: 1180,
     alignSelf: 'center',
     paddingHorizontal: 24,
