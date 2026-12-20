@@ -196,6 +196,7 @@ function RenderNode({
         tag === 'em' && styles.emphasis,
         classes.has('eyebrow') && styles.eyebrow,
         classes.has('dashboard-brand-mark') && styles.dashboardBrandMark,
+        classes.has('dashboard-brand-title') && styles.dashboardBrandTitle,
         classes.has('dashboard-action-icon') && styles.dashboardActionIcon,
         classes.has('dashboard-action-label') && styles.dashboardActionLabel,
         classes.has('dashboard-action-arrow') && styles.dashboardActionArrow,
@@ -554,6 +555,15 @@ const styles = StyleSheet.create({
     paddingTop: 6,
     paddingBottom: 18,
     backgroundColor: 'transparent',
+  },
+  dashboardBrandTitle: {
+    color: '#f5c66b',
+    fontSize: 29,
+    fontWeight: '800',
+    letterSpacing: 0.3,
+    textAlign: 'center',
+    marginTop: 2,
+    marginBottom: 0,
   },
   dashboardBrandMark: {
     color: '#f7d27f',
