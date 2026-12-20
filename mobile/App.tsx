@@ -641,8 +641,8 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   input: {
-    backgroundColor: 'rgba(17,26,49,0.9)',
-    borderColor: 'rgba(215,168,62,0.28)',
+    backgroundColor: 'rgba(31,45,72,0.62)',
+    borderColor: 'rgba(255,231,161,0.34)',
     borderWidth: 1,
     borderRadius: 13,
     color: '#f8fafc',
@@ -709,7 +709,7 @@ const styles = StyleSheet.create({
     paddingBottom: 12,
     borderBottomWidth: 1,
     borderBottomColor: 'rgba(215,168,62,0.18)',
-    backgroundColor: 'rgba(3,8,20,0.34)',
+    backgroundColor: 'rgba(14,25,46,0.56)',
   },
   appHeaderCompact: {
     flexDirection: 'row',
@@ -768,7 +768,7 @@ const styles = StyleSheet.create({
     width: '84%',
     maxWidth: 340,
     height: '100%',
-    backgroundColor: '#071329',
+    backgroundColor: 'rgba(12,27,51,0.94)',
     borderRightWidth: 1,
     borderRightColor: 'rgba(215,168,62,0.35)',
     paddingTop: 16,
@@ -895,7 +895,7 @@ const styles = StyleSheet.create({
   headerActionButton: {
     borderWidth: 1,
     borderColor: 'rgba(215,168,62,0.24)',
-    backgroundColor: 'rgba(17,26,49,0.72)',
+    backgroundColor: 'rgba(37,54,82,0.58)',
     borderRadius: 10,
   },
   headerActionButtonCompact: {
@@ -916,8 +916,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   navigationItem: {
-    backgroundColor: 'rgba(17,26,49,0.9)',
-    borderColor: 'rgba(215,168,62,0.2)',
+    backgroundColor: 'rgba(37,54,82,0.58)',
+    borderColor: 'rgba(226,235,255,0.24)',
     borderWidth: 1,
     borderRadius: 11,
     marginHorizontal: 4,
