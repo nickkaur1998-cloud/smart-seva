@@ -159,6 +159,7 @@ function RenderNode({
         <Pressable onPress={activate} style={({ pressed }) => [
           styles.linkCard,
           (classes.has('dashboard-action-card') || classes.has('button')) && styles.actionCard,
+          classes.has('dashboard-action-card') && styles.dashboardActionCard,
           pressed && styles.pressed,
         ]}>
           {childNodes}
@@ -194,6 +195,12 @@ function RenderNode({
         tag === 'strong' && styles.strong,
         tag === 'em' && styles.emphasis,
         classes.has('eyebrow') && styles.eyebrow,
+        classes.has('dashboard-brand-mark') && styles.dashboardBrandMark,
+        classes.has('dashboard-action-icon') && styles.dashboardActionIcon,
+        classes.has('dashboard-action-label') && styles.dashboardActionLabel,
+        classes.has('dashboard-action-arrow') && styles.dashboardActionArrow,
+        classes.has('dashboard-greeting-kicker') && styles.dashboardGreetingKicker,
+        classes.has('dashboard-blessing') && styles.dashboardBlessing,
         classes.has('stat') && styles.stat,
         classes.has('small') && styles.smallText,
         { fontSize: (tag === 'small' ? 12 : classes.has('stat') ? (context.compact ? 26 : 32) : 14) * context.fontScale },
@@ -219,8 +226,10 @@ function RenderNode({
 
   const isCard = classes.has('card') || classes.has('panel') ||
     classes.has('stat-card') || classes.has('section-card');
+  const isDashboard = classes.has('admin-mobile-dashboard');
   const isGrid = classes.has('grid') || classes.has('dashboard-action-grid') ||
-    classes.has('recommended-seva-grid') || classes.has('admin-overview-grid') || classes.has('admin-management-buttons');
+    classes.has('recommended-seva-grid') || classes.has('admin-overview-grid') ||
+    classes.has('admin-management-buttons') || classes.has('dashboard-actions');
   if (classes.has('admin-activity-list')) {
     return <ExpandableSection compact={context.compact} itemCount={children.length}>{childNodes}</ExpandableSection>;
   }
@@ -228,11 +237,15 @@ function RenderNode({
   return (
     <View style={[
       styles.section,
+      isDashboard && styles.adminDashboard,
       isCard && styles.card,
       context.compact && isCard && styles.cardCompact,
       context.compact && styles.compactSection,
       isGrid && styles.grid,
       classes.has('dashboard-welcome-strip') && styles.welcomeStrip,
+      classes.has('dashboard-brand') && styles.dashboardBrand,
+      classes.has('dashboard-greeting') && styles.dashboardGreeting,
+      classes.has('dashboard-actions') && styles.dashboardActions,
       context.compact && classes.has('dashboard-welcome-strip') && styles.welcomeStripCompact,
       classes.has('section-heading-row') && styles.sectionHeadingRow,
       classes.has('admin-upcoming-item') && styles.listItem,
@@ -527,6 +540,95 @@ const styles = StyleSheet.create({
   },
   expandableContentCompact: {
     paddingTop: 5,
+  },
+  adminDashboard: {
+    paddingTop: 8,
+    paddingHorizontal: 0,
+    paddingBottom: 30,
+    minHeight: '100%',
+    backgroundColor: 'transparent',
+  },
+  dashboardBrand: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingTop: 6,
+    paddingBottom: 18,
+    backgroundColor: 'transparent',
+  },
+  dashboardBrandMark: {
+    color: '#f7d27f',
+    fontSize: 62,
+    lineHeight: 70,
+    fontWeight: '700',
+    textAlign: 'center',
+    textShadowColor: 'rgba(239,187,82,0.5)',
+    textShadowRadius: 15,
+  },
+  dashboardGreeting: {
+    paddingHorizontal: 4,
+    paddingTop: 20,
+    paddingBottom: 24,
+    backgroundColor: 'transparent',
+  },
+  dashboardGreetingKicker: {
+    color: '#f4c86b',
+    fontSize: 24,
+    fontWeight: '600',
+    marginBottom: 3,
+  },
+  dashboardBlessing: {
+    color: '#f2c96e',
+    fontSize: 14,
+    fontWeight: '600',
+    marginTop: 7,
+  },
+  dashboardActions: {
+    flexDirection: 'column',
+    gap: 10,
+    paddingBottom: 16,
+    backgroundColor: 'transparent',
+  },
+  dashboardActionCard: {
+    minHeight: 88,
+    width: '100%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-start',
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    borderRadius: 22,
+    backgroundColor: 'rgba(12,25,49,0.64)',
+    borderColor: 'rgba(238,205,137,0.48)',
+    borderWidth: 1.3,
+    shadowColor: '#e9bd68',
+    shadowOpacity: 0.12,
+    shadowRadius: 13,
+    shadowOffset: { width: 0, height: 3 },
+    elevation: 4,
+  },
+  dashboardActionIcon: {
+    color: '#f7d27f',
+    backgroundColor: 'rgba(215,168,62,0.16)',
+    overflow: 'hidden',
+    borderRadius: 15,
+    paddingHorizontal: 13,
+    paddingVertical: 8,
+    fontSize: 31,
+    lineHeight: 43,
+    marginRight: 15,
+    minWidth: 56,
+    textAlign: 'center',
+  },
+  dashboardActionLabel: {
+    color: '#f8f7f3',
+    fontSize: 17,
+    fontWeight: '600',
+    flex: 1,
+  },
+  dashboardActionArrow: {
+    color: '#f6cc74',
+    fontSize: 31,
+    paddingHorizontal: 5,
   },
   card: {
     backgroundColor: 'rgba(20,32,57,0.62)',
