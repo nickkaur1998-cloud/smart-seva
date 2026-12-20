@@ -158,7 +158,7 @@ function RenderNode({
       return (
         <Pressable onPress={activate} style={({ pressed }) => [
           styles.linkCard,
-          classes.has('dashboard-action-card') && styles.actionCard,
+          (classes.has('dashboard-action-card') || classes.has('button')) && styles.actionCard,
           pressed && styles.pressed,
         ]}>
           {childNodes}
@@ -220,7 +220,7 @@ function RenderNode({
   const isCard = classes.has('card') || classes.has('panel') ||
     classes.has('stat-card') || classes.has('section-card');
   const isGrid = classes.has('grid') || classes.has('dashboard-action-grid') ||
-    classes.has('recommended-seva-grid') || classes.has('admin-overview-grid');
+    classes.has('recommended-seva-grid') || classes.has('admin-overview-grid') || classes.has('admin-management-buttons');
   if (classes.has('admin-activity-list')) {
     return <ExpandableSection compact={context.compact} itemCount={children.length}>{childNodes}</ExpandableSection>;
   }
@@ -529,15 +529,15 @@ const styles = StyleSheet.create({
     paddingTop: 5,
   },
   card: {
-    backgroundColor: 'rgba(13,23,44,0.88)',
-    borderColor: 'rgba(190,204,229,0.15)',
+    backgroundColor: 'rgba(20,32,57,0.62)',
+    borderColor: 'rgba(226,235,255,0.22)',
     borderWidth: 1,
     borderRadius: 18,
     marginBottom: 13,
     padding: 18,
     shadowColor: '#000000',
-    shadowOpacity: 0.18,
-    shadowRadius: 16,
+    shadowOpacity: 0.28,
+    shadowRadius: 22,
     shadowOffset: { width: 0, height: 8 },
     elevation: 3,
   },
@@ -607,8 +607,8 @@ const styles = StyleSheet.create({
     marginVertical: 10,
   },
   actionCard: {
-    backgroundColor: 'rgba(13,23,44,0.92)',
-    borderColor: 'rgba(215,168,62,0.25)',
+    backgroundColor: 'rgba(34,48,75,0.58)',
+    borderColor: 'rgba(255,231,161,0.34)',
     borderWidth: 1,
     borderRadius: 15,
     padding: 16,
@@ -652,8 +652,8 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(13,23,44,0.55)',
   },
   form: {
-    backgroundColor: 'rgba(11,16,32,0.86)',
-    borderColor: 'rgba(190,204,229,0.16)',
+    backgroundColor: 'rgba(24,36,60,0.62)',
+    borderColor: 'rgba(226,235,255,0.22)',
     borderWidth: 1,
     borderRadius: 15,
     marginBottom: 14,
@@ -727,8 +727,8 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   input: {
-    backgroundColor: 'rgba(17,26,49,0.9)',
-    borderColor: 'rgba(215,168,62,0.28)',
+    backgroundColor: 'rgba(28,43,70,0.62)',
+    borderColor: 'rgba(255,231,161,0.32)',
     borderWidth: 1,
     borderRadius: 11,
     color: '#f8fafc',
@@ -767,8 +767,8 @@ const styles = StyleSheet.create({
     marginVertical: 5,
   },
   choice: {
-    backgroundColor: 'rgba(17,26,49,0.9)',
-    borderColor: 'rgba(215,168,62,0.24)',
+    backgroundColor: 'rgba(31,47,75,0.62)',
+    borderColor: 'rgba(226,235,255,0.24)',
     borderWidth: 1,
     borderRadius: 9,
     marginRight: 7,
