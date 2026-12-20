@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import type { ReactNode } from 'react';
 import {
   Pressable,
   ScrollView,
@@ -257,7 +258,7 @@ function ExpandableSection({
   compact,
   itemCount,
 }: {
-  children: React.ReactNode[];
+  children: ReactNode[];
   compact: boolean;
   itemCount: number;
 }) {
