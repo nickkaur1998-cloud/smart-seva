@@ -236,12 +236,17 @@ function RenderNode({
   if (tag === 'tr') {
     return <View style={styles.tableRow}>{childNodes}</View>;
   }
-  if (tag === 'th' || tag === 'td') {
+  if (tag === 'th') {
     return (
-      <View style={[styles.tableCell, tag === 'th' && styles.tableHeaderCell]}>
-        {childNodes}
+      <View style={[styles.tableCell, styles.tableHeaderCell]}>
+        <Text style={[styles.tableHeaderText, { fontSize: 12 * context.fontScale }]}>
+          {children.map((child) => flattenText(child)).join('').trim()}
+        </Text>
       </View>
     );
+  }
+  if (tag === 'td') {
+    return <View style={styles.tableCell}>{childNodes}</View>;
   }
   if (tag === 'option') return null;
 
@@ -929,30 +934,35 @@ const styles = StyleSheet.create({
   dataTable: {
     minWidth: 900,
     borderWidth: 1,
-    borderColor: 'rgba(226,235,255,0.18)',
+    borderColor: 'rgba(215,168,62,0.42)',
     borderRadius: 12,
     overflow: 'hidden',
-    backgroundColor: 'rgba(10,20,39,0.38)',
+    backgroundColor: 'rgba(10,20,39,0.58)',
   },
   tableRow: {
     flexDirection: 'row',
     alignItems: 'stretch',
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.12)',
-    minHeight: 54,
+    borderBottomColor: 'rgba(226,235,255,0.22)',
+    minHeight: 58,
   },
   tableCell: {
     width: 128,
-    minHeight: 54,
+    minHeight: 58,
     justifyContent: 'center',
-    paddingHorizontal: 10,
-    paddingVertical: 9,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
     borderRightWidth: 1,
-    borderRightColor: 'rgba(255,255,255,0.08)',
+    borderRightColor: 'rgba(226,235,255,0.2)',
   },
   tableHeaderCell: {
-    backgroundColor: 'rgba(215,168,62,0.16)',
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(215,168,62,0.38)',
+    backgroundColor: 'rgba(215,168,62,0.22)',
+    borderBottomWidth: 2,
+    borderBottomColor: 'rgba(215,168,62,0.72)',
+  },
+  tableHeaderText: {
+    color: '#f3d58b',
+    fontWeight: '800',
+    letterSpacing: 0.35,
   },
 });
