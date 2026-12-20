@@ -119,6 +119,7 @@ function SmartSevaApp() {
   const [starting, setStarting] = useState(true);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     void restoreSession();
@@ -307,6 +308,7 @@ function SmartSevaApp() {
           style={styles.loginPage}
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         >
+          <ScrollView contentContainerStyle={styles.loginScrollContent} keyboardShouldPersistTaps="handled">
           <View style={styles.brandMark}>
             <Text style={styles.brandMarkText}>ੴ</Text>
           </View>
@@ -394,6 +396,7 @@ function SmartSevaApp() {
               {isRegistering ? 'Already have an account? Sign in' : 'New to Smart Seva? Create an account'}
             </Text>
           </Pressable>
+          </ScrollView>
         </KeyboardAvoidingView>
       </SafeAreaView>
     );
@@ -405,58 +408,109 @@ function SmartSevaApp() {
       <StarryBackground />
       <StatusBar style="light" />
       <View style={[styles.appHeader, compact && styles.appHeaderCompact]}>
-        <View style={styles.brandLine}>
-          <View style={styles.headerBrandMark}>
-            <Text style={styles.headerBrandSymbol}>ੴ</Text>
+        {compact ? (
+          <View style={styles.mobileHeaderRow}>
+            <Pressable
+              accessibilityLabel="Open navigation menu"
+              accessibilityRole="button"
+              onPress={() => setMenuOpen(true)}
+              style={styles.hamburgerButton}
+            >
+              <Text style={styles.hamburgerText}>☰</Text>
+            </Pressable>
+            <View style={styles.brandLine}>
+              <View style={styles.headerBrandMark}>
+                <Text style={styles.headerBrandSymbol}>ੴ</Text>
+              </View>
+              <View style={styles.mobileBrandText}>
+                <Text style={styles.eyebrow}>SMART SEVA</Text>
+                <Text numberOfLines={1} style={styles.welcome}>{session.user.name}</Text>
+              </View>
+            </View>
           </View>
-          <View>
-            <Text style={styles.eyebrow}>SMART SEVA</Text>
-            <Text style={styles.welcome}>{session.user.name}</Text>
-          </View>
-        </View>
-        <View style={[styles.headerActions, compact && styles.headerActionsCompact]}>
-          <Pressable
-            accessibilityLabel={largeText ? 'Use standard text size' : 'Use larger text'}
-            accessibilityRole="button"
-            onPress={() => setLargeText((current) => !current)}
-            style={[styles.headerActionButton, compact && styles.headerActionButtonCompact]}
-          >
-            <Text style={styles.headerAction}>{largeText ? 'A−' : 'A+'}</Text>
-          </Pressable>
-          <Pressable
-            accessibilityLabel={translated ? 'Show English' : 'Translate to Punjabi'}
-            accessibilityRole="button"
-            onPress={() => setTranslated((current) => !current)}
-            style={[styles.headerActionButton, compact && styles.headerActionButtonCompact]}
-          >
-            <Text style={styles.headerAction}>{translated ? 'English' : 'ਪੰਜਾਬੀ'}</Text>
-          </Pressable>
-          <Pressable accessibilityRole="button" disabled={busy} onPress={() => void navigate(path)} style={styles.headerActionButton}>
-            <Text style={styles.headerAction}>Refresh</Text>
-          </Pressable>
-          <Pressable accessibilityRole="button" onPress={() => void handleSignOut()} style={styles.headerActionButton}>
-            <Text style={styles.headerAction}>Sign out</Text>
-          </Pressable>
-        </View>
+        ) : (
+          <>
+            <View style={styles.brandLine}>
+              <View style={styles.headerBrandMark}>
+                <Text style={styles.headerBrandSymbol}>ੴ</Text>
+              </View>
+              <View>
+                <Text style={styles.eyebrow}>SMART SEVA</Text>
+                <Text style={styles.welcome}>{session.user.name}</Text>
+              </View>
+            </View>
+            <View style={styles.headerActions}>
+              <Pressable accessibilityLabel={largeText ? 'Use standard text size' : 'Use larger text'} accessibilityRole="button" onPress={() => setLargeText((current) => !current)} style={styles.headerActionButton}>
+                <Text style={styles.headerAction}>{largeText ? 'A−' : 'A+'}</Text>
+              </Pressable>
+              <Pressable accessibilityLabel={translated ? 'Show English' : 'Translate to Punjabi'} accessibilityRole="button" onPress={() => setTranslated((current) => !current)} style={styles.headerActionButton}>
+                <Text style={styles.headerAction}>{translated ? 'English' : 'ਪੰਜਾਬੀ'}</Text>
+              </Pressable>
+              <Pressable accessibilityRole="button" disabled={busy} onPress={() => void navigate(path)} style={styles.headerActionButton}>
+                <Text style={styles.headerAction}>Refresh</Text>
+              </Pressable>
+              <Pressable accessibilityRole="button" onPress={() => void handleSignOut()} style={styles.headerActionButton}>
+                <Text style={styles.headerAction}>Sign out</Text>
+              </Pressable>
+            </View>
+          </>
+        )}
       </View>
-      <ScrollView
-        horizontal
-        contentContainerStyle={styles.navigation}
-        showsHorizontalScrollIndicator={false}
-      >
-        {navigation.map((item) => (
-          <Pressable
-            accessibilityRole="button"
-            key={item.path}
-            onPress={() => void navigate(item.path)}
-            style={[styles.navigationItem, path === item.path && styles.navigationItemActive]}
-          >
-            <Text style={[styles.navigationText, path === item.path && styles.navigationTextActive]}>
-              {translated ? navigationTranslations[item.label] || item.label : item.label}
-            </Text>
-          </Pressable>
-        ))}
-      </ScrollView>
+      {!compact ? (
+        <ScrollView horizontal contentContainerStyle={styles.navigation} showsHorizontalScrollIndicator={false}>
+          {navigation.map((item) => (
+            <Pressable accessibilityRole="button" key={item.path} onPress={() => void navigate(item.path)} style={[styles.navigationItem, path === item.path && styles.navigationItemActive]}>
+              <Text style={[styles.navigationText, path === item.path && styles.navigationTextActive]}>
+                {translated ? navigationTranslations[item.label] || item.label : item.label}
+              </Text>
+            </Pressable>
+          ))}
+        </ScrollView>
+      ) : null}
+      {compact && menuOpen ? (
+        <View style={styles.drawerLayer}>
+          <Pressable accessibilityLabel="Close navigation menu" style={styles.drawerBackdrop} onPress={() => setMenuOpen(false)} />
+          <View style={styles.drawerPanel}>
+            <View style={styles.drawerTop}>
+              <View>
+                <Text style={styles.drawerTitle}>SMART SEVA</Text>
+                <Text style={styles.drawerUser}>{session.user.name}</Text>
+              </View>
+              <Pressable accessibilityRole="button" accessibilityLabel="Close menu" onPress={() => setMenuOpen(false)} style={styles.drawerClose}>
+                <Text style={styles.drawerCloseText}>×</Text>
+              </Pressable>
+            </View>
+            <ScrollView style={styles.drawerNavigation} contentContainerStyle={styles.drawerNavigationContent}>
+              {navigation.map((item) => (
+                <Pressable
+                  accessibilityRole="button"
+                  key={item.path}
+                  onPress={() => { setMenuOpen(false); void navigate(item.path); }}
+                  style={[styles.drawerNavItem, path === item.path && styles.drawerNavItemActive]}
+                >
+                  <Text style={[styles.drawerNavText, path === item.path && styles.drawerNavTextActive]}>
+                    {translated ? navigationTranslations[item.label] || item.label : item.label}
+                  </Text>
+                </Pressable>
+              ))}
+            </ScrollView>
+            <View style={styles.drawerTools}>
+              <Pressable accessibilityRole="button" onPress={() => setLargeText((current) => !current)} style={styles.drawerToolButton}>
+                <Text style={styles.drawerToolText}>{largeText ? 'A−  Standard text' : 'A+  Larger text'}</Text>
+              </Pressable>
+              <Pressable accessibilityRole="button" onPress={() => setTranslated((current) => !current)} style={styles.drawerToolButton}>
+                <Text style={styles.drawerToolText}>{translated ? 'English' : 'ਪੰਜਾਬੀ'}</Text>
+              </Pressable>
+              <Pressable accessibilityRole="button" disabled={busy} onPress={() => { setMenuOpen(false); void navigate(path); }} style={styles.drawerToolButton}>
+                <Text style={styles.drawerToolText}>↻  Refresh page</Text>
+              </Pressable>
+              <Pressable accessibilityRole="button" onPress={() => { setMenuOpen(false); void handleSignOut(); }} style={styles.drawerToolButton}>
+                <Text style={styles.drawerSignOut}>Sign out</Text>
+              </Pressable>
+            </View>
+          </View>
+        </View>
+      ) : null}
       {error ? <Text style={styles.errorBanner}>{error}</Text> : null}
       {notice ? <Text style={styles.noticeBanner}>{notice}</Text> : null}
       {busy && !page ? (
@@ -536,9 +590,13 @@ const styles = StyleSheet.create({
   },
   loginPage: {
     flex: 1,
+    paddingHorizontal: 24,
+    paddingVertical: 10,
+  },
+  loginScrollContent: {
+    flexGrow: 1,
     justifyContent: 'center',
-    paddingHorizontal: 28,
-    paddingVertical: 24,
+    paddingVertical: 12,
   },
   brandMark: {
     width: 52,
@@ -654,12 +712,150 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(3,8,20,0.34)',
   },
   appHeaderCompact: {
-    flexDirection: 'column',
-    alignItems: 'stretch',
-    gap: 12,
-    paddingHorizontal: 15,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 12,
+    paddingTop: 8,
+    paddingBottom: 8,
+    minHeight: 58,
+  },
+  mobileHeaderRow: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    minWidth: 0,
+  },
+  mobileBrandText: {
+    flexShrink: 1,
+    minWidth: 0,
+  },
+  hamburgerButton: {
+    width: 42,
+    height: 42,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 10,
+    backgroundColor: 'rgba(215,168,62,0.13)',
+    borderWidth: 1,
+    borderColor: 'rgba(215,168,62,0.32)',
+  },
+  hamburgerText: {
+    color: '#ffe7a1',
+    fontSize: 23,
+    fontWeight: '700',
+  },
+  drawerLayer: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    zIndex: 100,
+    elevation: 20,
+    flexDirection: 'row',
+  },
+  drawerBackdrop: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(0,0,0,0.62)',
+  },
+  drawerPanel: {
+    width: '84%',
+    maxWidth: 340,
+    height: '100%',
+    backgroundColor: '#071329',
+    borderRightWidth: 1,
+    borderRightColor: 'rgba(215,168,62,0.35)',
+    paddingTop: 16,
+    paddingHorizontal: 16,
+    paddingBottom: 12,
+  },
+  drawerTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingBottom: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(215,168,62,0.2)',
+  },
+  drawerTitle: {
+    color: '#ffe7a1',
+    fontSize: 13,
+    fontWeight: '800',
+    letterSpacing: 1.5,
+  },
+  drawerUser: {
+    color: '#c8cede',
+    fontSize: 12,
+    marginTop: 4,
+  },
+  drawerClose: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(255,255,255,0.08)',
+  },
+  drawerCloseText: {
+    color: '#ffffff',
+    fontSize: 26,
+    lineHeight: 29,
+  },
+  drawerNavigation: {
+    flex: 1,
+    minHeight: 0,
+    marginTop: 12,
+  },
+  drawerNavigationContent: {
+    paddingBottom: 12,
+  },
+  drawerNavItem: {
+    borderRadius: 11,
+    paddingHorizontal: 13,
+    paddingVertical: 13,
+    marginBottom: 5,
+    backgroundColor: 'rgba(255,255,255,0.035)',
+  },
+  drawerNavItemActive: {
+    backgroundColor: 'rgba(215,168,62,0.18)',
+    borderWidth: 1,
+    borderColor: 'rgba(215,168,62,0.65)',
+  },
+  drawerNavText: {
+    color: '#dbe3f2',
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  drawerNavTextActive: {
+    color: '#ffe7a1',
+  },
+  drawerTools: {
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(215,168,62,0.2)',
     paddingTop: 10,
-    paddingBottom: 10,
+    gap: 6,
+  },
+  drawerToolButton: {
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderRadius: 9,
+    backgroundColor: 'rgba(255,255,255,0.045)',
+  },
+  drawerToolText: {
+    color: '#e7edf8',
+    fontSize: 13,
+    fontWeight: '600',
+  },
+  drawerSignOut: {
+    color: '#ffb4a9',
+    fontSize: 13,
+    fontWeight: '700',
   },
   brandLine: {
     flexDirection: 'row',
