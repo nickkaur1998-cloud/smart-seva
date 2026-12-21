@@ -426,15 +426,25 @@ function SmartSevaApp() {
                 <Text style={styles.adminHeaderTitle}>Smart Seva</Text>
                 <Text style={styles.adminHeaderSubtitle}>Central Admin</Text>
               </View>
-              <Pressable
-                accessibilityLabel="Open notifications"
-                accessibilityRole="button"
-                onPress={() => void navigate('/notifications')}
-                style={styles.adminProfile}
-              >
-                <View style={styles.notificationBell} />
-                <View style={styles.notificationBellBase} />
-              </Pressable>
+              <View style={styles.mobileHeaderTools}>
+                <Pressable
+                  accessibilityLabel={translated ? 'Show English' : 'Translate to Punjabi'}
+                  accessibilityRole="button"
+                  onPress={() => setTranslated((current) => !current)}
+                  style={styles.mobileTranslateButton}
+                >
+                  <Text style={styles.mobileTranslateText}>{translated ? 'EN' : 'ਪੰਜਾਬੀ'}</Text>
+                </Pressable>
+                <Pressable
+                  accessibilityLabel="Open notifications"
+                  accessibilityRole="button"
+                  onPress={() => void navigate('/notifications')}
+                  style={styles.adminProfile}
+                >
+                  <View style={styles.notificationBell} />
+                  <View style={styles.notificationBellBase} />
+                </Pressable>
+              </View>
             </View>
           ) : (
             <View style={styles.mobileHeaderRow}>
@@ -455,15 +465,25 @@ function SmartSevaApp() {
                   <Text numberOfLines={1} style={styles.welcome}>{session.user.name}</Text>
                 </View>
               </View>
-              <Pressable
-                accessibilityLabel="Open notifications"
-                accessibilityRole="button"
-                onPress={() => void navigate('/notifications')}
-                style={styles.mobileProfile}
-              >
-                <View style={styles.notificationBell} />
-                <View style={styles.notificationBellBase} />
-              </Pressable>
+              <View style={styles.mobileHeaderTools}>
+                <Pressable
+                  accessibilityLabel={translated ? 'Show English' : 'Translate to Punjabi'}
+                  accessibilityRole="button"
+                  onPress={() => setTranslated((current) => !current)}
+                  style={styles.mobileTranslateButton}
+                >
+                  <Text style={styles.mobileTranslateText}>{translated ? 'EN' : 'ਪੰਜਾਬੀ'}</Text>
+                </Pressable>
+                <Pressable
+                  accessibilityLabel="Open notifications"
+                  accessibilityRole="button"
+                  onPress={() => void navigate('/notifications')}
+                  style={styles.mobileProfile}
+                >
+                  <View style={styles.notificationBell} />
+                  <View style={styles.notificationBellBase} />
+                </Pressable>
+              </View>
             </View>
           )
         ) : (
@@ -888,6 +908,27 @@ const styles = StyleSheet.create({
     fontSize: 17,
     fontWeight: '800',
     letterSpacing: 0.3,
+  },
+  mobileHeaderTools: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
+  },
+  mobileTranslateButton: {
+    minWidth: 58,
+    height: 40,
+    paddingHorizontal: 8,
+    borderRadius: 11,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(215,168,62,0.15)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,231,161,0.42)',
+  },
+  mobileTranslateText: {
+    color: '#ffe7a1',
+    fontSize: 12,
+    fontWeight: '800',
   },
   mobileProfile: {
     width: 42,
