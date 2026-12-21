@@ -948,6 +948,31 @@ def mobile_action():
     ), 200
 
 
+@app.get("/api/mobile/certificate/<verification_code>/download")
+def mobile_download_certificate(verification_code):
+    """Return the signed-in student's certificate PDF through the bearer-token API."""
+    user, error_response = get_bearer_profile()
+    if error_response:
+        return error_response
+    response, _ = _mobile_legacy_context(
+        f"/certificate/{verification_code}/download",
+        "GET",
+        user,
+        base_url=request.url_root,
+    )
+    if response is None or response.status_code >= 400:
+        status = response.status_code if response is not None else 404
+        return jsonify(error="The certificate could not be downloaded. Make sure it has been issued for this account."), status
+    if response.mimetype != "application/pdf":
+        return jsonify(error="The certificate service did not return a PDF."), 502
+    import base64
+    return jsonify(
+        filename=f"Smart-Seva-Certificate-{verification_code}.pdf",
+        content_base64=base64.b64encode(response.get_data()).decode("ascii"),
+        content_type="application/pdf",
+    )
+
+
 app.add_url_rule(
     "/api/auth/login",
     endpoint="mobile_api_login",
