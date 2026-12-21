@@ -38,7 +38,7 @@ export function LegacyPage({ content, path, fontScale, translated, onNavigate, o
   const compact = width < 680;
   const centralAdminDashboard = path.split('?')[0] === '/admin';
   // The Central Admin landing page is intentionally limited to its brand, greeting, and four action buttons.
-  const visibleContent = centralAdminDashboard ? content.slice(0, 3) : content;
+  const visibleContent = centralAdminDashboard ? content.slice(compact ? 1 : 0, 3) : content;
   return (
     <ScrollView contentContainerStyle={[styles.content, compact && styles.contentCompact, centralAdminDashboard && styles.adminDashboardContent]} keyboardShouldPersistTaps="handled">
       {visibleContent.map((node, index) => (
@@ -533,8 +533,8 @@ const styles = StyleSheet.create({
   },
   contentCompact: {
     paddingHorizontal: 15,
-    paddingTop: 17,
-    paddingBottom: 32,
+    paddingTop: 0,
+    paddingBottom: 24,
   },
   adminDashboardContent: {
     paddingBottom: 0,
@@ -610,13 +610,13 @@ const styles = StyleSheet.create({
   },
   dashboardGreeting: {
     paddingHorizontal: 4,
-    paddingTop: 20,
-    paddingBottom: 24,
+    paddingTop: 7,
+    paddingBottom: 17,
     backgroundColor: 'transparent',
   },
   dashboardGreetingKicker: {
     color: '#f4c86b',
-    fontSize: 24,
+    fontSize: 20,
     fontWeight: '600',
     marginBottom: 3,
   },
@@ -628,21 +628,21 @@ const styles = StyleSheet.create({
   },
   dashboardActions: {
     flexDirection: 'column',
-    gap: 10,
-    paddingBottom: 16,
+    gap: 8,
+    paddingBottom: 22,
     backgroundColor: 'transparent',
   },
   dashboardActionCard: {
-    minHeight: 88,
+    minHeight: 80,
     width: '100%',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'flex-start',
     paddingHorizontal: 14,
     paddingVertical: 12,
-    borderRadius: 22,
-    backgroundColor: 'rgba(12,25,49,0.64)',
-    borderColor: 'rgba(238,205,137,0.48)',
+    borderRadius: 19,
+    backgroundColor: 'rgba(9,22,43,0.68)',
+    borderColor: 'rgba(238,205,137,0.54)',
     borderWidth: 1.3,
     shadowColor: '#e9bd68',
     shadowOpacity: 0.12,
@@ -665,8 +665,8 @@ const styles = StyleSheet.create({
   },
   dashboardActionLabel: {
     color: '#f8f7f3',
-    fontSize: 17,
-    fontWeight: '600',
+    fontSize: 16,
+    fontWeight: '700',
     flex: 1,
   },
   dashboardActionArrow: {
