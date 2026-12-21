@@ -539,7 +539,7 @@ function RenderNode({
   }
   if (tag === 'a') {
     const href = attrs.href || '';
-    if (/^\\/certificate\\/[A-Za-z0-9_-]+\\/download$/.test(href)) return null;
+    if (href.startsWith('/certificate/') && href.endsWith('/download')) return null;
     const activate = () => {
       if (href.startsWith('/') && !href.startsWith('//')) {
         context.onNavigate(href);
