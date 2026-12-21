@@ -405,34 +405,55 @@ function SmartSevaApp() {
   const navigation = navigationForRole(session.user.role);
   return (
     <SafeAreaView style={styles.safeArea}>
-      <StarryBackground />
+      <StarryBackground templeBackdrop={compact && path === '/admin'} />
       <StatusBar style="light" />
-      <View style={[styles.appHeader, compact && styles.appHeaderCompact]}>
+      <View style={[styles.appHeader, compact && styles.appHeaderCompact, compact && path === '/admin' && styles.adminHeader]}>
         {compact ? (
-          <View style={styles.mobileHeaderRow}>
-            <Pressable
-              accessibilityLabel="Open navigation menu"
-              accessibilityRole="button"
-              onPress={() => setMenuOpen(true)}
-              style={styles.hamburgerButton}
-            >
-              <Text style={styles.hamburgerText}>MENU</Text>
-            </Pressable>
-            <View style={[styles.brandLine, styles.mobileBrandCentered]}>
-              <View style={styles.headerBrandMark}>
-                <Text style={styles.headerBrandSymbol}>ੴ</Text>
+          path === '/admin' ? (
+            <View style={styles.adminMobileHeader}>
+              <Pressable
+                accessibilityLabel="Open navigation menu"
+                accessibilityRole="button"
+                onPress={() => setMenuOpen(true)}
+                style={styles.hamburgerButton}
+              >
+                <View style={styles.hamburgerLine} />
+                <View style={styles.hamburgerLine} />
+                <View style={styles.hamburgerLine} />
+              </Pressable>
+              <View style={styles.adminHeaderBrand}>
+                <Text style={styles.adminHeaderKhanda}>☬</Text>
+                <Text style={styles.adminHeaderTitle}>Smart Seva</Text>
+                <Text style={styles.adminHeaderSubtitle}>Central Admin</Text>
               </View>
-              <View style={styles.mobileBrandText}>
-                <Text style={styles.mobileBrandTitle}>Smart Seva</Text>
-                <Text numberOfLines={1} style={styles.welcome}>
-                  {session.user.role === 'admin' ? 'Central Admin' : session.user.name}
-                </Text>
+              <View style={styles.adminProfile}>
+                <View style={styles.profileHead} />
+                <View style={styles.profileShoulders} />
+                <View style={styles.profileOnline} />
               </View>
             </View>
-            <View style={styles.mobileProfile}>
-              
+          ) : (
+            <View style={styles.mobileHeaderRow}>
+              <Pressable
+                accessibilityLabel="Open navigation menu"
+                accessibilityRole="button"
+                onPress={() => setMenuOpen(true)}
+                style={styles.hamburgerButton}
+              >
+                <Text style={styles.hamburgerText}>MENU</Text>
+              </Pressable>
+              <View style={[styles.brandLine, styles.mobileBrandCentered]}>
+                <View style={styles.headerBrandMark}>
+                  <Text style={styles.headerBrandSymbol}>ੴ</Text>
+                </View>
+                <View style={styles.mobileBrandText}>
+                  <Text style={styles.mobileBrandTitle}>Smart Seva</Text>
+                  <Text numberOfLines={1} style={styles.welcome}>{session.user.name}</Text>
+                </View>
+              </View>
+              <View style={styles.mobileProfile} />
             </View>
-          </View>
+          )
         ) : (
           <>
             <View style={styles.brandLine}>
@@ -724,6 +745,98 @@ const styles = StyleSheet.create({
     paddingBottom: 8,
     minHeight: 58,
   },
+  adminHeader: {
+    minHeight: 142,
+    paddingTop: 8,
+    paddingBottom: 5,
+    backgroundColor: 'transparent',
+    borderBottomWidth: 0,
+  },
+  adminMobileHeader: {
+    width: '100%',
+    minHeight: 128,
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    paddingTop: 7,
+  },
+  adminHeaderBrand: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: -2,
+  },
+  adminHeaderKhanda: {
+    color: '#f3c65e',
+    fontSize: 48,
+    lineHeight: 52,
+    fontWeight: '700',
+    textShadowColor: 'rgba(244,190,75,0.65)',
+    textShadowRadius: 12,
+  },
+  adminHeaderTitle: {
+    color: '#f5c66b',
+    fontSize: 22,
+    lineHeight: 25,
+    fontWeight: '800',
+    letterSpacing: 0.2,
+    textShadowColor: 'rgba(244,190,75,0.25)',
+    textShadowRadius: 8,
+  },
+  adminHeaderSubtitle: {
+    color: '#f1d18c',
+    fontSize: 15,
+    fontWeight: '600',
+    marginTop: 1,
+  },
+  adminProfile: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: 'rgba(20,34,58,0.84)',
+    borderWidth: 1,
+    borderColor: 'rgba(238,205,137,0.45)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginLeft: 8,
+    marginTop: 0,
+    shadowColor: '#e9bd68',
+    shadowOpacity: 0.18,
+    shadowRadius: 8,
+  },
+  profileHead: {
+    width: 12,
+    height: 12,
+    borderRadius: 6,
+    backgroundColor: '#eec66e',
+    marginTop: 4,
+  },
+  profileShoulders: {
+    width: 24,
+    height: 12,
+    borderTopLeftRadius: 12,
+    borderTopRightRadius: 12,
+    backgroundColor: '#eec66e',
+    marginTop: 3,
+  },
+  profileOnline: {
+    position: 'absolute',
+    width: 9,
+    height: 9,
+    borderRadius: 5,
+    right: 0,
+    bottom: 1,
+    backgroundColor: '#48c78e',
+    borderWidth: 1,
+    borderColor: '#071329',
+  },
+  hamburgerLine: {
+    width: 20,
+    height: 2,
+    borderRadius: 2,
+    backgroundColor: '#f5d78d',
+    marginVertical: 2,
+  },
   mobileHeaderRow: {
     flex: 1,
     flexDirection: 'row',
@@ -774,7 +887,7 @@ const styles = StyleSheet.create({
   },
   hamburgerText: {
     color: '#ffe7a1',
-    fontSize: 23,
+    fontSize: 0,
     fontWeight: '700',
   },
   drawerLayer: {
