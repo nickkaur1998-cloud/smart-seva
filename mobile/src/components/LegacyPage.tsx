@@ -539,10 +539,9 @@ function RenderNode({
   }
   if (tag === 'a') {
     const href = attrs.href || '';
+    if (/^\\/certificate\\/[A-Za-z0-9_-]+\\/download$/.test(href)) return null;
     const activate = () => {
-      if (/^\\/certificate\\/[A-Za-z0-9_-]+\\/download$/.test(href)) {
-        context.onOpenExternal(href);
-      } else if (href.startsWith('/') && !href.startsWith('//')) {
+      if (href.startsWith('/') && !href.startsWith('//')) {
         context.onNavigate(href);
       } else if (href.startsWith('https://')) {
         context.onOpenExternal(href);
