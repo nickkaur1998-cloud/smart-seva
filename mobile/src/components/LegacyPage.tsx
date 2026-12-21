@@ -355,7 +355,7 @@ const legacyPunjabiDictionary: Record<string, string> = {
                 "Rice, lentils, flour...": "ਚੌਲ, ਦਾਲਾਂ, ਆਟਾ...",
                 "Gurdwara name and city": "ਗੁਰਦੁਆਰੇ ਦਾ ਨਾਮ ਅਤੇ ਸ਼ਹਿਰ",
                 "Details about this paath": "ਇਸ ਪਾਠ ਬਾਰੇ ਵੇਰਵੇ"
-            }
+            };
 
 const translationAttributes = ['placeholder', 'title', 'aria-label', 'alt'] as const;
 
@@ -363,13 +363,13 @@ async function translateMarkup(nodes: MobileMarkupNode[]): Promise<MobileMarkupN
   const phrases = new Set<string>();
   const collect = (node: MobileMarkupNode) => {
     if (typeof node === 'string') {
-      const value = node.trim().replace(/\\s+/g, ' ');
-      if (value && !/[\\u0A00-\\u0A7F]/.test(value)) phrases.add(value);
+      const value = node.trim().replace(/\s+/g, ' ');
+      if (value && !/[\u0A00-\u0A7F]/.test(value)) phrases.add(value);
       return;
     }
     for (const key of translationAttributes) {
       const value = node.attrs[key]?.trim();
-      if (value && !/[\\u0A00-\\u0A7F]/.test(value)) phrases.add(value);
+      if (value && !/[\u0A00-\u0A7F]/.test(value)) phrases.add(value);
     }
     node.children.forEach(collect);
   };
@@ -398,11 +398,11 @@ async function translateMarkup(nodes: MobileMarkupNode[]): Promise<MobileMarkupN
   }
 
   const translate = (value: string) => {
-    const normalized = value.trim().replace(/\\s+/g, ' ');
+    const normalized = value.trim().replace(/\s+/g, ' ');
     const result = legacyPunjabiDictionary[normalized] || translations.get(normalized);
     if (!result) return value;
-    const leading = (value.match(/^\\s*/) || [''])[0];
-    const trailing = (value.match(/\\s*$/) || [''])[0];
+    const leading = (value.match(/^\s*/) || [''])[0];
+    const trailing = (value.match(/\s*$/) || [''])[0];
     return leading + result + trailing;
   };
 
