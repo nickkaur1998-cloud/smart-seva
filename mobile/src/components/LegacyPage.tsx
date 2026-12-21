@@ -38,7 +38,7 @@ export function LegacyPage({ content, path, fontScale, translated, onNavigate, o
   const compact = width < 680;
   const centralAdminDashboard = path.split('?')[0] === '/admin';
   // The Central Admin landing page is intentionally limited to its brand, greeting, and four action buttons.
-  const visibleContent = centralAdminDashboard ? content.slice(compact ? 1 : 0, 3) : content;
+  const visibleContent = centralAdminDashboard ? content.slice(0, 1) : content;
   return (
     <ScrollView contentContainerStyle={[styles.content, compact && styles.contentCompact, centralAdminDashboard && styles.adminDashboardContent]} keyboardShouldPersistTaps="handled">
       {visibleContent.map((node, index) => (
