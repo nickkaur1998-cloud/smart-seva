@@ -996,13 +996,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(215,168,62,0.32)',
   },
-  hamburgerLine: {
-    width: 21,
-    height: 2.5,
-    borderRadius: 2,
-    marginVertical: 2,
-    backgroundColor: '#ffe7a1',
-  },
   drawerLayer: {
     position: 'absolute',
     top: 0,
