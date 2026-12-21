@@ -426,11 +426,15 @@ function SmartSevaApp() {
                 <Text style={styles.adminHeaderTitle}>Smart Seva</Text>
                 <Text style={styles.adminHeaderSubtitle}>Central Admin</Text>
               </View>
-              <View style={styles.adminProfile}>
-                <View style={styles.profileHead} />
-                <View style={styles.profileShoulders} />
-                <View style={styles.profileOnline} />
-              </View>
+              <Pressable
+                accessibilityLabel="Open notifications"
+                accessibilityRole="button"
+                onPress={() => void navigate('/notifications')}
+                style={styles.adminProfile}
+              >
+                <View style={styles.notificationBell} />
+                <View style={styles.notificationBellBase} />
+              </Pressable>
             </View>
           ) : (
             <View style={styles.mobileHeaderRow}>
@@ -451,7 +455,15 @@ function SmartSevaApp() {
                   <Text numberOfLines={1} style={styles.welcome}>{session.user.name}</Text>
                 </View>
               </View>
-              <View style={styles.mobileProfile} />
+              <Pressable
+                accessibilityLabel="Open notifications"
+                accessibilityRole="button"
+                onPress={() => void navigate('/notifications')}
+                style={styles.mobileProfile}
+              >
+                <View style={styles.notificationBell} />
+                <View style={styles.notificationBellBase} />
+              </Pressable>
             </View>
           )
         ) : (
@@ -803,6 +815,23 @@ const styles = StyleSheet.create({
     shadowColor: '#e9bd68',
     shadowOpacity: 0.18,
     shadowRadius: 8,
+  },
+  notificationBell: {
+    width: 16,
+    height: 15,
+    borderWidth: 2,
+    borderColor: '#f5c66b',
+    borderBottomWidth: 0,
+    borderTopLeftRadius: 9,
+    borderTopRightRadius: 9,
+    marginTop: 2,
+  },
+  notificationBellBase: {
+    width: 22,
+    height: 3,
+    borderRadius: 2,
+    backgroundColor: '#f5c66b',
+    marginTop: 2,
   },
   profileHead: {
     width: 12,
