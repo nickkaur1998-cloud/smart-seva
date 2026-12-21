@@ -405,7 +405,7 @@ function SmartSevaApp() {
   const navigation = navigationForRole(session.user.role);
   return (
     <SafeAreaView style={styles.safeArea}>
-      <StarryBackground templeBackdrop={compact && path === '/admin'} />
+      <StarryBackground templeBackdrop />
       <StatusBar style="light" />
       <View style={[styles.appHeader, compact && styles.appHeaderCompact, compact && path === '/admin' && styles.adminHeader]}>
         {compact ? (
