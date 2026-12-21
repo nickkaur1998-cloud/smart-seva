@@ -540,8 +540,13 @@ function RenderNode({
   if (tag === 'a') {
     const href = attrs.href || '';
     const activate = () => {
-      if (href.startsWith('/') && !href.startsWith('//')) context.onNavigate(href);
-      else if (href.startsWith('https://')) context.onOpenExternal(href);
+      if (/^\\/certificate\\/[A-Za-z0-9_-]+\\/download$/.test(href)) {
+        context.onOpenExternal(href);
+      } else if (href.startsWith('/') && !href.startsWith('//')) {
+        context.onNavigate(href);
+      } else if (href.startsWith('https://')) {
+        context.onOpenExternal(href);
+      }
     };
     if (classes.has('dashboard-action-card') || classes.has('button') || classes.has('recommended-seva-card')) {
       return (
