@@ -4,6 +4,7 @@ import {
   AccessibilityInfo,
   Animated,
   Easing,
+  Image,
   Platform,
   StyleSheet,
   Text,
@@ -25,7 +26,7 @@ type Star = {
 
 const starColors = ['#ffffff', '#ffe7a1', '#b8d8ff', '#ffd6aa'];
 
-export function StarryBackground() {
+export function StarryBackground({ templeBackdrop = false }: { templeBackdrop?: boolean }) {
   const { width, height } = useWindowDimensions();
   const [reduceMotion, setReduceMotion] = useState(false);
   const stars = useMemo(() => createStars(width, height), [width, height]);
@@ -52,8 +53,15 @@ export function StarryBackground() {
 
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+      {templeBackdrop ? (
+        <Image
+          source={{ uri: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/Golden_Temple_%28Harmandir_Sahib%29_at_night%2C_Amritsar%2C_Punjab%2C_India_%282017%29_1.jpg/1280px-Golden_Temple_%28Harmandir_Sahib%29_at_night%2C_Amritsar%2C_Punjab%2C_India_%282017%29_1.jpg' }}
+          resizeMode="cover"
+          style={styles.templePhoto}
+        />
+      ) : null}
       <LinearGradient
-        colors={['#030a1d', '#080f24', '#030611']}
+        colors={templeBackdrop ? ['rgba(3,10,29,0.36)', 'rgba(8,15,36,0.68)', '#030611'] : ['#030a1d', '#080f24', '#030611']}
         end={{ x: 0.9, y: 1 }}
         start={{ x: 0.1, y: 0 }}
         style={StyleSheet.absoluteFill}
@@ -243,6 +251,12 @@ function ShootingStar({
 }
 
 const styles = StyleSheet.create({
+  templePhoto: {
+    ...StyleSheet.absoluteFillObject,
+    width: '100%',
+    height: '100%',
+    opacity: 0.58,
+  },
   nebula: {
     position: 'absolute',
     width: 250,
