@@ -359,6 +359,10 @@ const legacyPunjabiDictionary: Record<string, string> = {
 
 const translationAttributes = ['placeholder', 'title', 'aria-label', 'alt'] as const;
 
+// Cache successful translations across page navigation. This avoids repeatedly
+// requesting the same labels when users move between app sections.
+const pageTranslationCache = new Map<string, string>();
+
 async function translateMarkup(nodes: MobileMarkupNode[]): Promise<MobileMarkupNode[]> {
   const phrases = new Set<string>();
   const collect = (node: MobileMarkupNode) => {
@@ -376,30 +380,45 @@ async function translateMarkup(nodes: MobileMarkupNode[]): Promise<MobileMarkupN
   nodes.forEach(collect);
 
   const translations = new Map<string, string>();
-  const pending = [...phrases].filter((phrase) => !legacyPunjabiDictionary[phrase]);
+  const pending = [...phrases].filter((phrase) =>
+    !legacyPunjabiDictionary[phrase] && !pageTranslationCache.has(phrase)
+  );
+
+  // Larger management pages have many labels, so retry temporary throttling
+  // or network failures rather than silently abandoning translation.
   for (let i = 0; i < pending.length; i += 4) {
     await Promise.all(pending.slice(i, i + 4).map(async (phrase) => {
-      try {
-        const url = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=pa&dt=t&q=' + encodeURIComponent(phrase);
-        const response = await fetch(url);
-        if (!response.ok) return;
-        const data: unknown = await response.json();
-        if (Array.isArray(data) && Array.isArray(data[0])) {
-          const result = data[0].map((part: unknown) =>
-            Array.isArray(part) && typeof part[0] === 'string' ? part[0] : ''
-          ).join('');
-          if (result) translations.set(phrase, result);
+      for (let attempt = 0; attempt < 3; attempt += 1) {
+        try {
+          const url = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=pa&dt=t&q=' + encodeURIComponent(phrase);
+          const response = await fetch(url);
+          if (!response.ok) throw new Error('Translation service temporarily unavailable');
+          const data: unknown = await response.json();
+          if (Array.isArray(data) && Array.isArray(data[0])) {
+            const result = data[0].map((part: unknown) =>
+              Array.isArray(part) && typeof part[0] === 'string' ? part[0] : ''
+            ).join('');
+            if (result) {
+              translations.set(phrase, result);
+              pageTranslationCache.set(phrase, result);
+              break;
+            }
+          }
+        } catch {
+          // If all retries fail, keep the original text for this phrase.
         }
-      } catch {
-        // Keep the original English text when the public translation endpoint is unavailable.
+        if (attempt < 2) {
+          await new Promise((resolve) => setTimeout(resolve, 350 * (attempt + 1)));
+        }
       }
     }));
-    if (i + 4 < pending.length) await new Promise((resolve) => setTimeout(resolve, 120));
+    if (i + 4 < pending.length) await new Promise((resolve) => setTimeout(resolve, 250));
   }
 
   const translate = (value: string) => {
     const normalized = value.trim().replace(/\s+/g, ' ');
-    const result = legacyPunjabiDictionary[normalized] || translations.get(normalized);
+    const result = legacyPunjabiDictionary[normalized] ||
+      pageTranslationCache.get(normalized) || translations.get(normalized);
     if (!result) return value;
     const leading = (value.match(/^\s*/) || [''])[0];
     const trailing = (value.match(/\s*$/) || [''])[0];
