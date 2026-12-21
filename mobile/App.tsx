@@ -217,7 +217,7 @@ function SmartSevaApp() {
   }
 
   async function openExternal(url: string) {
-    if (/^\\/certificate\\/[A-Za-z0-9_-]+\\/download$/.test(url)) {
+    if (/^\/certificate\/[A-Za-z0-9_-]+\/download$/.test(url)) {
       if (!session || busy) return;
       setBusy(true);
       setError('');
