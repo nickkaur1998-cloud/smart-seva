@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import {
   Pressable,
@@ -35,12 +35,25 @@ type RenderContext = {
 
 export function LegacyPage({ content, path, fontScale, translated, onNavigate, onOpenExternal, onSubmit }: Props) {
   const { width } = useWindowDimensions();
+  const [displayContent, setDisplayContent] = useState<MobileMarkupNode[]>(content);
+
+  useEffect(() => {
+    let cancelled = false;
+    if (!translated) {
+      setDisplayContent(content);
+      return () => { cancelled = true; };
+    }
+    void translateMarkup(content).then((result) => {
+      if (!cancelled) setDisplayContent(result);
+    });
+    return () => { cancelled = true; };
+  }, [content, translated, path]);
   const compact = width < 680;
   const centralAdminDashboard = path.split('?')[0] === '/admin';
   // The Central Admin landing page is intentionally limited to its brand, greeting, and four action buttons.
   const visibleContent = centralAdminDashboard
     ? content.slice(0, 1).map(removeDuplicateDashboardBrand).filter((node): node is MobileMarkupNode => node !== null)
-    : content;
+    : displayContent;
   return (
     <ScrollView contentContainerStyle={[styles.content, compact && styles.contentCompact, centralAdminDashboard && styles.adminDashboardContent]} keyboardShouldPersistTaps="handled">
       {visibleContent.map((node, index) => (
@@ -51,12 +64,357 @@ export function LegacyPage({ content, path, fontScale, translated, onNavigate, o
           onNavigate={onNavigate}
           onOpenExternal={onOpenExternal}
           onSubmit={onSubmit}
-          translated={translated}
+          translated={false}
           compact={compact}
         />
       ))}
     </ScrollView>
   );
+}
+
+const legacyPunjabiDictionary: Record<string, string> = {
+                "Skip to main content": "ਮੁੱਖ ਸਮੱਗਰੀ 'ਤੇ ਜਾਓ",
+                "Dashboard": "ਡੈਸ਼ਬੋਰਡ",
+                "Manage Seva": "ਸੇਵਾ ਪ੍ਰਬੰਧਨ",
+                "Manage Paath": "ਪਾਠ ਪ੍ਰਬੰਧਨ",
+                "Manage Pantry": "ਪੈਂਟਰੀ ਪ੍ਰਬੰਧਨ",
+                "Manage Events": "ਸਮਾਗਮ ਪ੍ਰਬੰਧਨ",
+                "Activity Log": "ਗਤੀਵਿਧੀ ਲੌਗ",
+                "My Calendar": "ਮੇਰਾ ਕੈਲੰਡਰ",
+                "Community Impact": "ਭਾਈਚਾਰੇ 'ਤੇ ਪ੍ਰਭਾਵ",
+                "Manage": "ਪ੍ਰਬੰਧਨ",
+                "Community": "ਭਾਈਚਾਰਾ",
+                "Explore": "ਵੇਖੋ",
+                "Login": "ਲਾਗ ਇਨ",
+                "Register": "ਰਜਿਸਟਰ ਕਰੋ",
+                "Logout": "ਲਾਗ ਆਉਟ",
+                "Create Account": "ਖਾਤਾ ਬਣਾਓ",
+                "Seva Opportunities": "ਸੇਵਾ ਦੇ ਮੌਕੇ",
+                "Seva": "ਸੇਵਾ",
+                "Paath": "ਪਾਠ",
+                "Pantry": "ਪੈਂਟਰੀ",
+                "Events": "ਸਮਾਗਮ",
+                "Profile": "ਪ੍ਰੋਫ਼ਾਈਲ",
+                "Notifications": "ਸੂਚਨਾਵਾਂ",
+                "Search": "ਖੋਜੋ",
+                "Filter": "ਫਿਲਟਰ",
+                "Submit": "ਜਮ੍ਹਾਂ ਕਰੋ",
+                "Save": "ਸੇਵ ਕਰੋ",
+                "Cancel": "ਰੱਦ ਕਰੋ",
+                "Close": "ਬੰਦ ਕਰੋ",
+                "Back": "ਪਿੱਛੇ",
+                "Next": "ਅੱਗੇ",
+                "Edit": "ਸੋਧੋ",
+                "Delete": "ਮਿਟਾਓ",
+                "View": "ਵੇਖੋ",
+                "Details": "ਵੇਰਵੇ",
+                "Description": "ਵੇਰਵਾ",
+                "Date": "ਤਾਰੀਖ",
+                "Time": "ਸਮਾਂ",
+                "Location": "ਸਥਾਨ",
+                "Status": "ਸਥਿਤੀ",
+                "Open": "ਖੁੱਲ੍ਹਾ",
+                "Closed": "ਬੰਦ",
+                "Hours": "ਘੰਟੇ",
+                "Approved Hours": "ਮਨਜ਼ੂਰ ਕੀਤੇ ਘੰਟੇ",
+                "Volunteer": "ਵਲੰਟੀਅਰ",
+                "Sign Up": "ਸਾਈਨ ਅੱਪ ਕਰੋ",
+                "Sign-ups": "ਸਾਈਨ-ਅੱਪ",
+                "Check In": "ਚੈੱਕ ਇਨ",
+                "Check Out": "ਚੈੱਕ ਆਉਟ",
+                "Certificates": "ਸਰਟੀਫਿਕੇਟ",
+                "My Seva": "ਮੇਰੀ ਸੇਵਾ",
+                "Student": "ਵਿਦਿਆਰਥੀ",
+                "Admin": "ਐਡਮਿਨ",
+                "Name": "ਨਾਮ",
+                "Email": "ਈਮੇਲ",
+                "Password": "ਪਾਸਵਰਡ",
+                "Phone": "ਫ਼ੋਨ",
+                "Welcome": "ਜੀ ਆਇਆਂ ਨੂੰ",
+                "Loading…": "ਲੋਡ ਹੋ ਰਿਹਾ ਹੈ…",
+                "Loading...": "ਲੋਡ ਹੋ ਰਿਹਾ ਹੈ...",
+                "No results found": "ਕੋਈ ਨਤੀਜੇ ਨਹੀਂ ਮਿਲੇ",
+                "Community service": "ਭਾਈਚਾਰੇ ਦੀ ਸੇਵਾ",
+                "Serve.": "ਸੇਵਾ ਕਰੋ।",
+                "Track.": "ਰਿਕਾਰਡ ਰੱਖੋ।",
+                "Achieve.": "ਟੀਚੇ ਹਾਸਲ ਕਰੋ।",
+                "Create Account →": "ਖਾਤਾ ਬਣਾਓ →",
+                "QR Code": "QR ਕੋਡ",
+                "A+ Text": "A+ ਵੱਡਾ ਅੱਖਰ",
+                "English": "ਅੰਗਰੇਜ਼ੀ",
+                "Scan to Open Smart Seva": "Smart Seva ਖੋਲ੍ਹਣ ਲਈ ਸਕੈਨ ਕਰੋ",
+                "Your Smart Seva helper": "ਤੁਹਾਡਾ Smart Seva ਸਹਾਇਕ",
+                "How to sign up": "ਸਾਈਨ ਅੱਪ ਕਿਵੇਂ ਕਰੀਏ",
+                "Hours approval": "ਘੰਟਿਆਂ ਦੀ ਮਨਜ਼ੂਰੀ",
+                "Send": "ਭੇਜੋ",
+                "Seva Opportunities": "ਸੇਵਾ ਦੇ ਮੌਕੇ",
+                "Find Seva Opportunities": "ਸੇਵਾ ਦੇ ਮੌਕੇ ਲੱਭੋ",
+                "Create a new account": "ਨਵਾਂ ਖਾਤਾ ਬਣਾਓ",
+                "Already have an account?": "ਕੀ ਤੁਹਾਡੇ ਕੋਲ ਪਹਿਲਾਂ ਹੀ ਖਾਤਾ ਹੈ?",
+                "Don't have an account?": "ਕੀ ਤੁਹਾਡੇ ਕੋਲ ਖਾਤਾ ਨਹੀਂ ਹੈ?",
+                "Forgot password?": "ਪਾਸਵਰਡ ਭੁੱਲ ਗਏ?",
+                "Reset Password": "ਪਾਸਵਰਡ ਰੀਸੈੱਟ ਕਰੋ",
+                "Confirm Password": "ਪਾਸਵਰਡ ਦੀ ਪੁਸ਼ਟੀ ਕਰੋ",
+                "Current Password": "ਮੌਜੂਦਾ ਪਾਸਵਰਡ",
+                "New Password": "ਨਵਾਂ ਪਾਸਵਰਡ",
+                "Update Profile": "ਪ੍ਰੋਫ਼ਾਈਲ ਅੱਪਡੇਟ ਕਰੋ",
+                "Save Changes": "ਤਬਦੀਲੀਆਂ ਸੇਵ ਕਰੋ",
+                "Personal Information": "ਨਿੱਜੀ ਜਾਣਕਾਰੀ",
+                "Account Settings": "ਖਾਤਾ ਸੈਟਿੰਗਾਂ",
+                "My Profile": "ਮੇਰੀ ਪ੍ਰੋਫ਼ਾਈਲ",
+                "My Notifications": "ਮੇਰੀਆਂ ਸੂਚਨਾਵਾਂ",
+                "No notifications": "ਕੋਈ ਸੂਚਨਾਵਾਂ ਨਹੀਂ",
+                "Mark all as read": "ਸਭ ਨੂੰ ਪੜ੍ਹਿਆ ਹੋਇਆ ਮਾਰਕ ਕਰੋ",
+                "View All": "ਸਭ ਵੇਖੋ",
+                "View Details": "ਵੇਰਵੇ ਵੇਖੋ",
+                "Learn More": "ਹੋਰ ਜਾਣੋ",
+                "Get Started": "ਸ਼ੁਰੂ ਕਰੋ",
+                "Welcome back": "ਵਾਪਸ ਜੀ ਆਇਆਂ ਨੂੰ",
+                "Welcome to Smart Seva": "Smart Seva ਵਿੱਚ ਜੀ ਆਇਆਂ ਨੂੰ",
+                "Serve. Track. Achieve.": "ਸੇਵਾ ਕਰੋ। ਰਿਕਾਰਡ ਰੱਖੋ। ਟੀਚੇ ਹਾਸਲ ਕਰੋ।",
+                "Smart Seva helps students participate in": "Smart Seva ਵਿਦਿਆਰਥੀਆਂ ਨੂੰ ਭਾਗ ਲੈਣ ਵਿੱਚ ਮਦਦ ਕਰਦਾ ਹੈ",
+                "community service, track verified hours,": "ਭਾਈਚਾਰੇ ਦੀ ਸੇਵਾ ਵਿੱਚ, ਪ੍ਰਮਾਣਿਤ ਘੰਟਿਆਂ ਦਾ ਰਿਕਾਰਡ ਰੱਖਣ ਵਿੱਚ",
+                "and earn certificates.": "ਅਤੇ ਸਰਟੀਫਿਕੇਟ ਹਾਸਲ ਕਰਨ ਵਿੱਚ।",
+                "Available Seva": "ਉਪਲਬਧ ਸੇਵਾ",
+                "Upcoming Events": "ਆਉਣ ਵਾਲੇ ਸਮਾਗਮ",
+                "Past Events": "ਪਿਛਲੇ ਸਮਾਗਮ",
+                "Event Details": "ਸਮਾਗਮ ਦੇ ਵੇਰਵੇ",
+                "Event Name": "ਸਮਾਗਮ ਦਾ ਨਾਮ",
+                "Seva Details": "ਸੇਵਾ ਦੇ ਵੇਰਵੇ",
+                "Seva Name": "ਸੇਵਾ ਦਾ ਨਾਮ",
+                "Paath Slots": "ਪਾਠ ਦੇ ਸਮੇਂ",
+                "Pantry Needs": "ਪੈਂਟਰੀ ਦੀਆਂ ਲੋੜਾਂ",
+                "Food Donations": "ਭੋਜਨ ਦਾਨ",
+                "Donate Items": "ਸਮਾਨ ਦਾਨ ਕਰੋ",
+                "Donation History": "ਦਾਨ ਦਾ ਇਤਿਹਾਸ",
+                "Volunteer Hours": "ਵਲੰਟੀਅਰ ਘੰਟੇ",
+                "Total Hours": "ਕੁੱਲ ਘੰਟੇ",
+                "Goal Hours": "ਟੀਚੇ ਦੇ ਘੰਟੇ",
+                "Hours Completed": "ਪੂਰੇ ਕੀਤੇ ਘੰਟੇ",
+                "Hours Pending Approval": "ਮਨਜ਼ੂਰੀ ਲਈ ਬਾਕੀ ਘੰਟੇ",
+                "Pending Approval": "ਮਨਜ਼ੂਰੀ ਬਾਕੀ",
+                "Awaiting Approval": "ਮਨਜ਼ੂਰੀ ਦੀ ਉਡੀਕ",
+                "Approved": "ਮਨਜ਼ੂਰ",
+                "Rejected": "ਰੱਦ ਕੀਤਾ",
+                "Pending": "ਬਾਕੀ",
+                "Completed": "ਪੂਰਾ ਹੋਇਆ",
+                "Upcoming": "ਆਉਣ ਵਾਲਾ",
+                "Past": "ਪਿਛਲਾ",
+                "Available": "ਉਪਲਬਧ",
+                "Unavailable": "ਉਪਲਬਧ ਨਹੀਂ",
+                "Full": "ਭਰ ਗਿਆ",
+                "Capacity": "ਸਮਰੱਥਾ",
+                "Spots Available": "ਥਾਵਾਂ ਉਪਲਬਧ",
+                "People Signed Up": "ਸਾਈਨ ਅੱਪ ਕੀਤੇ ਲੋਕ",
+                "Signed Up": "ਸਾਈਨ ਅੱਪ ਕੀਤਾ",
+                "Sign Up Now": "ਹੁਣੇ ਸਾਈਨ ਅੱਪ ਕਰੋ",
+                "Withdraw Sign-up": "ਸਾਈਨ-ਅੱਪ ਵਾਪਸ ਲਓ",
+                "Are you sure?": "ਕੀ ਤੁਸੀਂ ਯਕੀਨੀ ਹੋ?",
+                "Please try again.": "ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
+                "Something went wrong.": "ਕੁਝ ਗਲਤ ਹੋ ਗਿਆ।",
+                "No data available": "ਕੋਈ ਡਾਟਾ ਉਪਲਬਧ ਨਹੀਂ",
+                "No Seva opportunities found": "ਸੇਵਾ ਦੇ ਕੋਈ ਮੌਕੇ ਨਹੀਂ ਮਿਲੇ",
+                "No events found": "ਕੋਈ ਸਮਾਗਮ ਨਹੀਂ ਮਿਲਿਆ",
+                "Start Date": "ਸ਼ੁਰੂਆਤੀ ਤਾਰੀਖ",
+                "End Date": "ਅੰਤਿਮ ਤਾਰੀਖ",
+                "Start Time": "ਸ਼ੁਰੂਆਤੀ ਸਮਾਂ",
+                "End Time": "ਅੰਤਿਮ ਸਮਾਂ",
+                "Date Created": "ਬਣਾਉਣ ਦੀ ਤਾਰੀਖ",
+                "Last Updated": "ਆਖਰੀ ਅੱਪਡੇਟ",
+                "Created By": "ਵੱਲੋਂ ਬਣਾਇਆ",
+                "Required": "ਲਾਜ਼ਮੀ",
+                "Optional": "ਵਿਕਲਪਿਕ",
+                "Yes": "ਹਾਂ",
+                "No": "ਨਹੀਂ",
+                "None": "ਕੋਈ ਨਹੀਂ",
+                "All": "ਸਾਰੇ",
+                "Today": "ਅੱਜ",
+                "Yesterday": "ਕੱਲ੍ਹ",
+                "This Week": "ਇਸ ਹਫ਼ਤੇ",
+                "This Month": "ਇਸ ਮਹੀਨੇ",
+                "Apply": "ਲਾਗੂ ਕਰੋ",
+                "Clear": "ਸਾਫ਼ ਕਰੋ",
+                "Reset": "ਰੀਸੈੱਟ ਕਰੋ",
+                "Refresh": "ਤਾਜ਼ਾ ਕਰੋ",
+                "Download": "ਡਾਊਨਲੋਡ ਕਰੋ",
+                "Upload": "ਅੱਪਲੋਡ ਕਰੋ",
+                "Print": "ਪ੍ਰਿੰਟ ਕਰੋ",
+                "Copy": "ਕਾਪੀ ਕਰੋ",
+                "Continue": "ਜਾਰੀ ਰੱਖੋ",
+                "Continue →": "ਜਾਰੀ ਰੱਖੋ →",
+                "Get Help": "ਮਦਦ ਲਵੋ",
+                "Help": "ਮਦਦ",
+                "Instructions": "ਹਦਾਇਤਾਂ",
+                "How it works": "ਇਹ ਕਿਵੇਂ ਕੰਮ ਕਰਦਾ ਹੈ",
+                "Frequently Asked Questions": "ਅਕਸਰ ਪੁੱਛੇ ਜਾਂਦੇ ਸਵਾਲ",
+                "Contact Us": "ਸਾਡੇ ਨਾਲ ਸੰਪਰਕ ਕਰੋ",
+                "Privacy Policy": "ਪਰਦੇਦਾਰੀ ਨੀਤੀ",
+                "Terms of Service": "ਸੇਵਾ ਦੀਆਂ ਸ਼ਰਤਾਂ",
+                "Thank you!": "ਧੰਨਵਾਦ!",
+                "Thank you": "ਧੰਨਵਾਦ",
+                "Please wait…": "ਕਿਰਪਾ ਕਰਕੇ ਉਡੀਕ ਕਰੋ…",
+                "Please wait...": "ਕਿਰਪਾ ਕਰਕੇ ਉਡੀਕ ਕਰੋ...",
+                "You are not authorized to view this page.": "ਤੁਹਾਨੂੰ ਇਹ ਪੰਨਾ ਵੇਖਣ ਦੀ ਇਜਾਜ਼ਤ ਨਹੀਂ ਹੈ।",
+                "An error occurred.": "ਇੱਕ ਗਲਤੀ ਹੋਈ।",
+                "Login to your account": "ਆਪਣੇ ਖਾਤੇ ਵਿੱਚ ਲਾਗ ਇਨ ਕਰੋ",
+                "Create your account": "ਆਪਣਾ ਖਾਤਾ ਬਣਾਓ",
+                "Your name": "ਤੁਹਾਡਾ ਨਾਮ",
+                "Full Name": "ਪੂਰਾ ਨਾਮ",
+                "Email Address": "ਈਮੇਲ ਪਤਾ",
+                "Enter your email": "ਆਪਣਾ ਈਮੇਲ ਦਰਜ ਕਰੋ",
+                "Enter your password": "ਆਪਣਾ ਪਾਸਵਰਡ ਦਰਜ ਕਰੋ",
+                "Remember me": "ਮੈਨੂੰ ਯਾਦ ਰੱਖੋ",
+                "Show password": "ਪਾਸਵਰਡ ਦਿਖਾਓ",
+                "Hide password": "ਪਾਸਵਰਡ ਲੁਕਾਓ",
+                "Dashboard Overview": "ਡੈਸ਼ਬੋਰਡ ਦੀ ਝਲਕ",
+                "Recent Activity": "ਹਾਲੀਆ ਗਤੀਵਿਧੀ",
+                "Quick Actions": "ਤੁਰੰਤ ਕਾਰਵਾਈਆਂ",
+                "Your Progress": "ਤੁਹਾਡੀ ਤਰੱਕੀ",
+                "Community Impact": "ਭਾਈਚਾਰੇ 'ਤੇ ਪ੍ਰਭਾਵ",
+                "Total Volunteers": "ਕੁੱਲ ਵਲੰਟੀਅਰ",
+                "Total Seva Hours": "ਸੇਵਾ ਦੇ ਕੁੱਲ ਘੰਟੇ",
+                "Students": "ਵਿਦਿਆਰਥੀ",
+                "Volunteers": "ਵਲੰਟੀਅਰ",
+                "Opportunity": "ਮੌਕਾ",
+                "Opportunities": "ਮੌਕੇ",
+                "Title": "ਸਿਰਲੇਖ",
+                "Message": "ਸੁਨੇਹਾ",
+                "Notes": "ਨੋਟਸ",
+                "Reason": "ਕਾਰਨ",
+                "Category": "ਸ਼੍ਰੇਣੀ",
+                "Type": "ਕਿਸਮ",
+                "Quantity": "ਮਾਤਰਾ",
+                "Item": "ਚੀਜ਼",
+                "Items": "ਚੀਜ਼ਾਂ",
+                "Address": "ਪਤਾ",
+                "City": "ਸ਼ਹਿਰ",
+                "State": "ਰਾਜ",
+                "Zip Code": "ਜ਼ਿਪ ਕੋਡ",
+                "Organization": "ਸੰਸਥਾ",
+                "Website": "ਵੈੱਬਸਾਈਟ",
+                "Start": "ਸ਼ੁਰੂ ਕਰੋ",
+                "Finish": "ਮੁਕੰਮਲ ਕਰੋ",
+                "Complete": "ਪੂਰਾ ਕਰੋ",
+                "Approve": "ਮਨਜ਼ੂਰ ਕਰੋ",
+                "Reject": "ਰੱਦ ਕਰੋ",
+                "Manage Users": "ਵਰਤੋਂਕਾਰ ਪ੍ਰਬੰਧਨ",
+                "Manage Sign-ups": "ਸਾਈਨ-ਅੱਪ ਪ੍ਰਬੰਧਨ",
+                "Review": "ਸਮੀਖਿਆ ਕਰੋ",
+                "Reports": "ਰਿਪੋਰਟਾਂ",
+                "Analytics": "ਵਿਸ਼ਲੇਸ਼ਣ",
+                "Export": "ਐਕਸਪੋਰਟ ਕਰੋ",
+                "Import": "ਇੰਪੋਰਟ ਕਰੋ",
+                "English Version": "ਅੰਗਰੇਜ਼ੀ ਵਰਜਨ",
+                "Punjabi": "ਪੰਜਾਬੀ",
+                "Return to English": "ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ ਵਾਪਸ ਜਾਓ",
+                "Hi! I can help you understand sign-ups, check-in/out, approved hours, and finding Seva opportunities. What would you like to know?": "ਸਤ ਸ੍ਰੀ ਅਕਾਲ! ਮੈਂ ਤੁਹਾਨੂੰ ਸਾਈਨ-ਅੱਪ, ਚੈੱਕ-ਇਨ/ਚੈੱਕ-ਆਉਟ, ਮਨਜ਼ੂਰਸ਼ੁਦਾ ਘੰਟਿਆਂ ਅਤੇ ਸੇਵਾ ਦੇ ਮੌਕੇ ਲੱਭਣ ਵਿੱਚ ਮਦਦ ਕਰ ਸਕਦਾ ਹਾਂ। ਤੁਸੀਂ ਕੀ ਜਾਣਨਾ ਚਾਹੁੰਦੇ ਹੋ?",
+                "Seva Bot can make mistakes. Only admins can approve or change service hours.": "ਸੇਵਾ ਬੋਟ ਤੋਂ ਗਲਤੀਆਂ ਹੋ ਸਕਦੀਆਂ ਹਨ। ਸਿਰਫ਼ ਐਡਮਿਨ ਹੀ ਸੇਵਾ ਦੇ ਘੰਟਿਆਂ ਨੂੰ ਮਨਜ਼ੂਰ ਜਾਂ ਬਦਲ ਸਕਦੇ ਹਨ।",
+                "I couldn't connect just now. Please try again.": "ਮੈਂ ਹੁਣੇ ਜੁੜ ਨਹੀਂ ਸਕਿਆ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
+                "Try changing your filters or check back soon.": "ਆਪਣੇ ਫਿਲਟਰ ਬਦਲ ਕੇ ਵੇਖੋ ਜਾਂ ਕੁਝ ਸਮੇਂ ਬਾਅਦ ਮੁੜ ਜਾਂਚ ਕਰੋ।",
+                "Showing all Seva opportunities.": "ਸੇਵਾ ਦੇ ਸਾਰੇ ਮੌਕੇ ਦਿਖਾਏ ਜਾ ਰਹੇ ਹਨ।",
+                "Find the right opportunity, check availability, and plan your service.": "ਆਪਣੇ ਲਈ ਢੁੱਕਵਾਂ ਮੌਕਾ ਲੱਭੋ, ਉਪਲਬਧਤਾ ਵੇਖੋ ਅਤੇ ਆਪਣੀ ਸੇਵਾ ਦੀ ਯੋਜਨਾ ਬਣਾਓ।",
+                "Click a Seva on the calendar to filter the list by that date.": "ਉਸ ਤਾਰੀਖ਼ ਦੀ ਸੂਚੀ ਵੇਖਣ ਲਈ ਕੈਲੰਡਰ ਵਿੱਚ ਕਿਸੇ ਸੇਵਾ 'ਤੇ ਕਲਿੱਕ ਕਰੋ।",
+                "The administrator has not published any paath slots.": "ਐਡਮਿਨ ਨੇ ਹਾਲੇ ਪਾਠ ਲਈ ਕੋਈ ਸਮਾਂ-ਸਲਾਟ ਪ੍ਰਕਾਸ਼ਿਤ ਨਹੀਂ ਕੀਤਾ।",
+                "Choose a date and time to sponsor a paath. Your request will be reviewed by an administrator.": "ਪਾਠ ਦੀ ਸੇਵਾ ਲਈ ਤਾਰੀਖ਼ ਅਤੇ ਸਮਾਂ ਚੁਣੋ। ਤੁਹਾਡੀ ਬੇਨਤੀ ਦੀ ਸਮੀਖਿਆ ਐਡਮਿਨ ਵੱਲੋਂ ਕੀਤੀ ਜਾਵੇਗੀ।",
+                "Create time-based sponsorship slots and review requests.": "ਸਮੇਂ ਅਨੁਸਾਰ ਸਹਿਯੋਗ ਦੇ ਸਲਾਟ ਬਣਾਓ ਅਤੇ ਬੇਨਤੀਆਂ ਦੀ ਸਮੀਖਿਆ ਕਰੋ।",
+                "No paath slots published yet.": "ਹਾਲੇ ਪਾਠ ਲਈ ਕੋਈ ਸਲਾਟ ਪ੍ਰਕਾਸ਼ਿਤ ਨਹੀਂ ਕੀਤਾ ਗਿਆ।",
+                "No sponsorship requests yet.": "ਹਾਲੇ ਸਹਿਯੋਗ ਲਈ ਕੋਈ ਬੇਨਤੀਆਂ ਨਹੀਂ ਹਨ।",
+                "This Seva is closed because its end time has passed.": "ਇਸ ਸੇਵਾ ਦਾ ਸਮਾਂ ਸਮਾਪਤ ਹੋਣ ਕਰਕੇ ਇਹ ਬੰਦ ਹੈ।",
+                "Only future signups that have not been checked in can be cancelled.": "ਸਿਰਫ਼ ਭਵਿੱਖ ਦੀਆਂ ਉਹ ਬੁਕਿੰਗਾਂ ਰੱਦ ਕੀਤੀਆਂ ਜਾ ਸਕਦੀਆਂ ਹਨ ਜਿਨ੍ਹਾਂ ਲਈ ਚੈੱਕ-ਇਨ ਨਹੀਂ ਹੋਇਆ।",
+                "Keep a live list of ingredients and offer unused surplus to another gurdwara.": "ਸਮੱਗਰੀ ਦੀ ਅੱਪਡੇਟ ਸੂਚੀ ਰੱਖੋ ਅਤੇ ਬਚੀ ਹੋਈ ਵਾਧੂ ਸਮੱਗਰੀ ਕਿਸੇ ਹੋਰ ਗੁਰਦੁਆਰੇ ਨੂੰ ਦਿਓ।",
+                "This need is fully covered": "ਇਸ ਲੋੜ ਲਈ ਸਾਰਾ ਸਮਾਨ ਮਿਲ ਗਿਆ ਹੈ",
+                "kg and lb are converted automatically.": "ਕਿਲੋਗ੍ਰਾਮ ਅਤੇ ਪੌਂਡ ਦੀ ਇਕਾਈ ਆਪਣੇ ਆਪ ਬਦਲੀ ਜਾਂਦੀ ਹੈ।",
+                "Choose an ingredient published by the administrator and sign up to bring it.": "ਐਡਮਿਨ ਵੱਲੋਂ ਦਰਜ ਕੀਤੀ ਸਮੱਗਰੀ ਚੁਣੋ ਅਤੇ ਇਸ ਨੂੰ ਲਿਆਉਣ ਲਈ ਸਾਈਨ ਅੱਪ ਕਰੋ।",
+                "No ingredient requests yet.": "ਹਾਲੇ ਸਮੱਗਰੀ ਲਈ ਕੋਈ ਬੇਨਤੀਆਂ ਨਹੀਂ ਹਨ।",
+                "The administrator has not published any food ingredient needs.": "ਐਡਮਿਨ ਨੇ ਹਾਲੇ ਭੋਜਨ ਸਮੱਗਰੀ ਦੀਆਂ ਲੋੜਾਂ ਪ੍ਰਕਾਸ਼ਿਤ ਨਹੀਂ ਕੀਤੀਆਂ।",
+                "Publish the ingredients students should bring and review their commitments.": "ਉਹ ਸਮੱਗਰੀ ਦਰਜ ਕਰੋ ਜੋ ਵਿਦਿਆਰਥੀਆਂ ਨੇ ਲਿਆਉਣੀ ਹੈ ਅਤੇ ਉਨ੍ਹਾਂ ਦੀਆਂ ਵਚਨਬੱਧਤਾਵਾਂ ਦੀ ਸਮੀਖਿਆ ਕਰੋ।",
+                "For weight-based ingredients, choose kg or lb. Smart Seva converts kg and lb automatically.": "ਭਾਰ ਅਨੁਸਾਰ ਸਮੱਗਰੀ ਲਈ ਕਿਲੋਗ੍ਰਾਮ ਜਾਂ ਪੌਂਡ ਚੁਣੋ। Smart Seva ਇਹ ਇਕਾਈਆਂ ਆਪਣੇ ਆਪ ਬਦਲਦਾ ਹੈ।",
+                "Optional notes for students": "ਵਿਦਿਆਰਥੀਆਂ ਲਈ ਵਿਕਲਪਿਕ ਨੋਟਸ",
+                "You have not signed up for any Sevas yet. Browse Seva opportunities to get started.": "ਤੁਸੀਂ ਹਾਲੇ ਕਿਸੇ ਸੇਵਾ ਲਈ ਸਾਈਨ ਅੱਪ ਨਹੀਂ ਕੀਤਾ। ਸ਼ੁਰੂ ਕਰਨ ਲਈ ਸੇਵਾ ਦੇ ਮੌਕੇ ਵੇਖੋ।",
+                "A personal schedule of Seva opportunities you have signed up for. Rejected signups are not shown.": "ਤੁਹਾਡੇ ਵੱਲੋਂ ਚੁਣੀਆਂ ਸੇਵਾਵਾਂ ਦਾ ਨਿੱਜੀ ਸਮਾਂ-ਸਾਰਣੀ। ਰੱਦ ਕੀਤੀਆਂ ਬੁਕਿੰਗਾਂ ਇੱਥੇ ਨਹੀਂ ਦਿਖਾਈਆਂ ਜਾਂਦੀਆਂ।",
+                "Pending signups are awaiting approval. Approved signups are confirmed.": "ਬਾਕੀ ਬੁਕਿੰਗਾਂ ਮਨਜ਼ੂਰੀ ਦੀ ਉਡੀਕ ਕਰ ਰਹੀਆਂ ਹਨ। ਮਨਜ਼ੂਰ ਬੁਕਿੰਗਾਂ ਦੀ ਪੁਸ਼ਟੀ ਹੋ ਚੁੱਕੀ ਹੈ।",
+                "Monthly participation will appear here after the first Seva hours are approved.": "ਪਹਿਲੇ ਸੇਵਾ ਘੰਟੇ ਮਨਜ਼ੂਰ ਹੋਣ ਤੋਂ ਬਾਅਦ ਮਹੀਨਾਵਾਰ ਭਾਗੀਦਾਰੀ ਇੱਥੇ ਦਿਖਾਈ ਦੇਵੇਗੀ।",
+                "A privacy-friendly snapshot of what our community has accomplished together. Only aggregate totals are shown.": "ਇਹ ਸਾਡੇ ਭਾਈਚਾਰੇ ਦੀਆਂ ਸਾਂਝੀਆਂ ਪ੍ਰਾਪਤੀਆਂ ਦਾ ਨਿੱਜਤਾ-ਸੁਰੱਖਿਅਤ ਸਾਰ ਹੈ। ਸਿਰਫ਼ ਕੁੱਲ ਅੰਕੜੇ ਦਿਖਾਏ ਜਾਂਦੇ ਹਨ।",
+                "Bars compare approved hours month by month. Only verified hours are counted.": "ਇਹ ਬਾਰ ਹਰ ਮਹੀਨੇ ਦੇ ਮਨਜ਼ੂਰ ਘੰਟਿਆਂ ਦੀ ਤੁਲਨਾ ਕਰਦੇ ਹਨ। ਸਿਰਫ਼ ਤਸਦੀਕ ਕੀਤੇ ਘੰਟੇ ਗਿਣੇ ਜਾਂਦੇ ਹਨ।",
+                "Every hour of service and every pantry contribution helps strengthen the community.": "ਸੇਵਾ ਦਾ ਹਰ ਘੰਟਾ ਅਤੇ ਪੈਂਟਰੀ ਲਈ ਹਰ ਯੋਗਦਾਨ ਭਾਈਚਾਰੇ ਨੂੰ ਮਜ਼ਬੂਤ ਬਣਾਉਂਦਾ ਹੈ।",
+                "See only the Sevas you have signed up for in a personal calendar.": "ਆਪਣੇ ਨਿੱਜੀ ਕੈਲੰਡਰ ਵਿੱਚ ਸਿਰਫ਼ ਉਹ ਸੇਵਾਵਾਂ ਵੇਖੋ ਜਿਨ੍ਹਾਂ ਲਈ ਤੁਸੀਂ ਸਾਈਨ ਅੱਪ ਕੀਤਾ ਹੈ।",
+                "See the community's verified service hours, volunteer participation, and pantry donation activity.": "ਭਾਈਚਾਰੇ ਦੇ ਤਸਦੀਕ ਕੀਤੇ ਸੇਵਾ ਘੰਟੇ, ਵਲੰਟੀਅਰਾਂ ਦੀ ਭਾਗੀਦਾਰੀ ਅਤੇ ਪੈਂਟਰੀ ਦਾਨ ਦੀ ਗਤੀਵਿਧੀ ਵੇਖੋ।",
+                "Stay updated on Hola Mahalla, Vaisakhi, and other special community gatherings.": "ਹੋਲਾ ਮਹੱਲਾ, ਵਿਸਾਖੀ ਅਤੇ ਹੋਰ ਖ਼ਾਸ ਭਾਈਚਾਰਕ ਸਮਾਗਮਾਂ ਬਾਰੇ ਜਾਣਕਾਰੀ ਲੈਂਦੇ ਰਹੋ।",
+                "Add and maintain upcoming community events.": "ਆਉਣ ਵਾਲੇ ਭਾਈਚਾਰਕ ਸਮਾਗਮ ਸ਼ਾਮਲ ਕਰੋ ਅਤੇ ਉਨ੍ਹਾਂ ਦੀ ਜਾਣਕਾਰੀ ਅੱਪਡੇਟ ਰੱਖੋ।",
+                "Describe the event...": "ਸਮਾਗਮ ਦਾ ਵੇਰਵਾ ਦਿਓ...",
+                "Describe the seva opportunity...": "ਸੇਵਾ ਦੇ ਮੌਕੇ ਦਾ ਵੇਰਵਾ ਦਿਓ...",
+                "Create seva opportunities and review completed service hours.": "ਸੇਵਾ ਦੇ ਮੌਕੇ ਬਣਾਓ ਅਤੇ ਪੂਰੇ ਕੀਤੇ ਸੇਵਾ ਘੰਟਿਆਂ ਦੀ ਸਮੀਖਿਆ ਕਰੋ।",
+                "No events created yet.": "ਹਾਲੇ ਕੋਈ ਸਮਾਗਮ ਨਹੀਂ ਬਣਾਇਆ ਗਿਆ।",
+                "No events found": "ਕੋਈ ਸਮਾਗਮ ਨਹੀਂ ਮਿਲਿਆ",
+                "No activity has been recorded yet. New actions will appear here.": "ਹਾਲੇ ਕੋਈ ਗਤੀਵਿਧੀ ਦਰਜ ਨਹੀਂ ਹੋਈ। ਨਵੀਆਂ ਕਾਰਵਾਈਆਂ ਇੱਥੇ ਦਿਖਾਈ ਦੇਣਗੀਆਂ।",
+                "Choose a limit such as 10 or 15. Enter 0 for unlimited signups.": "10 ਜਾਂ 15 ਵਰਗੀ ਹੱਦ ਚੁਣੋ। ਬੇਹੱਦ ਸਾਈਨ-ਅੱਪ ਲਈ 0 ਦਰਜ ਕਰੋ।",
+                "Your first milestone will appear after your first approved Seva.": "ਤੁਹਾਡਾ ਪਹਿਲਾ ਮੀਲ ਪੱਥਰ ਪਹਿਲੀ ਸੇਵਾ ਮਨਜ਼ੂਰ ਹੋਣ ਤੋਂ ਬਾਅਦ ਦਿਖਾਈ ਦੇਵੇਗਾ।",
+                "Ask about Smart Seva…": "Smart Seva ਬਾਰੇ ਪੁੱਛੋ…",
+                "Food, cleanup, community...": "ਭੋਜਨ, ਸਫ਼ਾਈ, ਭਾਈਚਾਰਾ...",
+                "Gurdwara, Fremont...": "ਗੁਰਦੁਆਰਾ, ਫ੍ਰੀਮਾਂਟ...",
+                "Rice, lentils, flour...": "ਚੌਲ, ਦਾਲਾਂ, ਆਟਾ...",
+                "Gurdwara name and city": "ਗੁਰਦੁਆਰੇ ਦਾ ਨਾਮ ਅਤੇ ਸ਼ਹਿਰ",
+                "Details about this paath": "ਇਸ ਪਾਠ ਬਾਰੇ ਵੇਰਵੇ"
+            }
+
+const translationAttributes = ['placeholder', 'title', 'aria-label', 'alt'] as const;
+
+async function translateMarkup(nodes: MobileMarkupNode[]): Promise<MobileMarkupNode[]> {
+  const phrases = new Set<string>();
+  const collect = (node: MobileMarkupNode) => {
+    if (typeof node === 'string') {
+      const value = node.trim().replace(/\\s+/g, ' ');
+      if (value && !/[\\u0A00-\\u0A7F]/.test(value)) phrases.add(value);
+      return;
+    }
+    for (const key of translationAttributes) {
+      const value = node.attrs[key]?.trim();
+      if (value && !/[\\u0A00-\\u0A7F]/.test(value)) phrases.add(value);
+    }
+    node.children.forEach(collect);
+  };
+  nodes.forEach(collect);
+
+  const translations = new Map<string, string>();
+  const pending = [...phrases].filter((phrase) => !legacyPunjabiDictionary[phrase]);
+  for (let i = 0; i < pending.length; i += 4) {
+    await Promise.all(pending.slice(i, i + 4).map(async (phrase) => {
+      try {
+        const url = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=pa&dt=t&q=' + encodeURIComponent(phrase);
+        const response = await fetch(url);
+        if (!response.ok) return;
+        const data: unknown = await response.json();
+        if (Array.isArray(data) && Array.isArray(data[0])) {
+          const result = data[0].map((part: unknown) =>
+            Array.isArray(part) && typeof part[0] === 'string' ? part[0] : ''
+          ).join('');
+          if (result) translations.set(phrase, result);
+        }
+      } catch {
+        // Keep the original English text when the public translation endpoint is unavailable.
+      }
+    }));
+    if (i + 4 < pending.length) await new Promise((resolve) => setTimeout(resolve, 120));
+  }
+
+  const translate = (value: string) => {
+    const normalized = value.trim().replace(/\\s+/g, ' ');
+    const result = legacyPunjabiDictionary[normalized] || translations.get(normalized);
+    if (!result) return value;
+    const leading = (value.match(/^\\s*/) || [''])[0];
+    const trailing = (value.match(/\\s*$/) || [''])[0];
+    return leading + result + trailing;
+  };
+
+  const visit = (node: MobileMarkupNode): MobileMarkupNode => {
+    if (typeof node === 'string') return translate(node);
+    const attrs = { ...node.attrs };
+    for (const key of translationAttributes) {
+      if (attrs[key]) attrs[key] = translate(attrs[key]);
+    }
+    return { ...node, attrs, children: node.children.map(visit) };
+  };
+  return nodes.map(visit);
 }
 
 function removeDuplicateDashboardBrand(node: MobileMarkupNode): MobileMarkupNode | null {
