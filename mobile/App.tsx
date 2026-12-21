@@ -454,7 +454,9 @@ function SmartSevaApp() {
                 onPress={() => setMenuOpen(true)}
                 style={styles.hamburgerButton}
               >
-                <Text style={styles.hamburgerText}>MENU</Text>
+                <View style={styles.hamburgerLine} />
+                <View style={styles.hamburgerLine} />
+                <View style={styles.hamburgerLine} />
               </Pressable>
               <View style={[styles.brandLine, styles.mobileBrandCentered]}>
                 <View style={styles.headerBrandMark}>
@@ -955,10 +957,12 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(215,168,62,0.32)',
   },
-  hamburgerText: {
-    color: '#ffe7a1',
-    fontSize: 0,
-    fontWeight: '700',
+  hamburgerLine: {
+    width: 21,
+    height: 2.5,
+    borderRadius: 2,
+    marginVertical: 2,
+    backgroundColor: '#ffe7a1',
   },
   drawerLayer: {
     position: 'absolute',
