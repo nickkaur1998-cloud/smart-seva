@@ -66,6 +66,9 @@ export function StarryBackground({ templeBackdrop = false }: { templeBackdrop?: 
         start={{ x: 0.1, y: 0 }}
         style={StyleSheet.absoluteFill}
       />
+      {templeBackdrop ? (
+        <Text style={styles.photoCredit}>Photo: Manpreet Singh Dhillon · Wikimedia Commons · CC BY-SA 4.0 · creativecommons.org/licenses/by-sa/4.0</Text>
+      ) : null}
       <View style={[styles.nebula, styles.nebulaTop]} />
       <View style={[styles.nebula, styles.nebulaBottom]} />
       {stars.map((star) => (
@@ -256,6 +259,14 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
     opacity: 0.58,
+  },
+  photoCredit: {
+    position: 'absolute',
+    bottom: 3,
+    right: 6,
+    zIndex: 2,
+    color: 'rgba(224,231,242,0.48)',
+    fontSize: 6,
   },
   nebula: {
     position: 'absolute',
