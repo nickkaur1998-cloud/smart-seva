@@ -321,6 +321,28 @@ export async function submitSevaSignup(
   return { signup: data.signup, session };
 }
 
+export async function downloadCertificate(
+  current: StoredSession,
+  downloadPath: string,
+): Promise<{ filename: string; content_base64: string; session: StoredSession }> {
+  const match = downloadPath.match(/^\\/certificate\\/([A-Za-z0-9_-]+)\\/download$/);
+  if (!match) throw new Error('This certificate download link is not valid.');
+  const { data, session } = await authenticatedRequest<{
+    filename: string;
+    content_base64: string;
+    content_type: string;
+  }>(current, `/api/mobile/certificate/${encodeURIComponent(match[1])}/download`);
+  if (
+    data?.content_type !== 'application/pdf' ||
+    typeof data.filename !== 'string' ||
+    typeof data.content_base64 !== 'string' ||
+    !data.content_base64.length
+  ) {
+    throw new Error('The certificate API returned an invalid PDF.');
+  }
+  return { filename: data.filename, content_base64: data.content_base64, session };
+}
+
 export async function loadLegacyPage(
   current: StoredSession,
   path: string,
