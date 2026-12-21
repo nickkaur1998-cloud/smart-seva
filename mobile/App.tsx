@@ -17,7 +17,6 @@ import {
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import {
   clearStoredSession,
-  downloadCertificate,
   loadLegacyPage,
   readStoredSession,
   saveSession,
@@ -217,39 +216,6 @@ function SmartSevaApp() {
   }
 
   async function openExternal(url: string) {
-    if (/^\/certificate\/[A-Za-z0-9_-]+\/download$/.test(url)) {
-      if (!session || busy) return;
-      setBusy(true);
-      setError('');
-      setNotice('');
-      try {
-        const result = await downloadCertificate(session, url);
-        setSession(result.session);
-        if (Platform.OS === 'web') {
-          const binary = atob(result.content_base64);
-          const bytes = new Uint8Array(binary.length);
-          for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
-          const blob = new Blob([bytes], { type: 'application/pdf' });
-          const objectUrl = URL.createObjectURL(blob);
-          const anchor = document.createElement('a');
-          anchor.href = objectUrl;
-          anchor.download = result.filename;
-          document.body.appendChild(anchor);
-          anchor.click();
-          anchor.remove();
-          window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
-          setNotice('Your certificate PDF is downloading.');
-        } else {
-          const dataUrl = 'data:application/pdf;base64,' + result.content_base64;
-          await Linking.openURL(dataUrl);
-        }
-      } catch (reason) {
-        setError(errorMessage(reason));
-      } finally {
-        setBusy(false);
-      }
-      return;
-    }
     if (!url.startsWith('https://')) {
       setError('Only secure HTTPS links can be opened.');
       return;
