@@ -38,7 +38,9 @@ export function LegacyPage({ content, path, fontScale, translated, onNavigate, o
   const compact = width < 680;
   const centralAdminDashboard = path.split('?')[0] === '/admin';
   // The Central Admin landing page is intentionally limited to its brand, greeting, and four action buttons.
-  const visibleContent = centralAdminDashboard ? content.slice(0, 1) : content;
+  const visibleContent = centralAdminDashboard
+    ? content.slice(0, 1).map(removeDuplicateDashboardBrand).filter((node): node is MobileMarkupNode => node !== null)
+    : content;
   return (
     <ScrollView contentContainerStyle={[styles.content, compact && styles.contentCompact, centralAdminDashboard && styles.adminDashboardContent]} keyboardShouldPersistTaps="handled">
       {visibleContent.map((node, index) => (
@@ -55,6 +57,13 @@ export function LegacyPage({ content, path, fontScale, translated, onNavigate, o
       ))}
     </ScrollView>
   );
+}
+
+function removeDuplicateDashboardBrand(node: MobileMarkupNode): MobileMarkupNode | null {
+  if (typeof node === 'string') return node;
+  const classes = new Set((node.attrs.class || '').split(/\\s+/).filter(Boolean));
+  if (classes.has('dashboard-brand')) return null;
+  return { ...node, children: node.children.map(removeDuplicateDashboardBrand).filter((child): child is MobileMarkupNode => child !== null) };
 }
 
 function PageNode({
@@ -675,8 +684,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 5,
   },
   card: {
-    backgroundColor: 'rgba(20,32,57,0.62)',
-    borderColor: 'rgba(226,235,255,0.22)',
+    backgroundColor: 'rgba(13,27,51,0.48)',
+    borderColor: 'rgba(238,205,137,0.34)',
     borderWidth: 1,
     borderRadius: 18,
     marginBottom: 13,
@@ -753,8 +762,8 @@ const styles = StyleSheet.create({
     marginVertical: 10,
   },
   actionCard: {
-    backgroundColor: 'rgba(34,48,75,0.58)',
-    borderColor: 'rgba(255,231,161,0.34)',
+    backgroundColor: 'rgba(12,27,51,0.52)',
+    borderColor: 'rgba(238,205,137,0.48)',
     borderWidth: 1,
     borderRadius: 15,
     padding: 16,
@@ -798,8 +807,8 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(13,23,44,0.55)',
   },
   form: {
-    backgroundColor: 'rgba(24,36,60,0.62)',
-    borderColor: 'rgba(226,235,255,0.22)',
+    backgroundColor: 'rgba(13,27,51,0.52)',
+    borderColor: 'rgba(238,205,137,0.34)',
     borderWidth: 1,
     borderRadius: 15,
     marginBottom: 14,
@@ -874,8 +883,8 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   input: {
-    backgroundColor: 'rgba(28,43,70,0.62)',
-    borderColor: 'rgba(255,231,161,0.32)',
+    backgroundColor: 'rgba(9,22,43,0.56)',
+    borderColor: 'rgba(238,205,137,0.42)',
     borderWidth: 1,
     borderRadius: 11,
     color: '#f8fafc',
@@ -893,7 +902,9 @@ const styles = StyleSheet.create({
   button: {
     alignItems: 'center',
     alignSelf: 'flex-start',
-    backgroundColor: '#d7a83e',
+    backgroundColor: 'rgba(215,168,62,0.92)',
+    borderColor: 'rgba(255,231,161,0.68)',
+    borderWidth: 1,
     borderRadius: 10,
     justifyContent: 'center',
     marginTop: 9,
