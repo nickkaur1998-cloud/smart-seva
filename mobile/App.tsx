@@ -424,7 +424,7 @@ function SmartSevaApp() {
               <View style={styles.adminHeaderBrand}>
                 <Text style={styles.adminHeaderKhanda}>☬</Text>
                 <Text style={styles.adminHeaderTitle}>Smart Seva</Text>
-                <Text style={styles.adminHeaderSubtitle}>Central Admin</Text>
+                <Text style={styles.adminHeaderSubtitle}>{translated ? 'ਕੇਂਦਰੀ ਪ੍ਰਬੰਧਕ' : 'Central Admin'}</Text>
               </View>
               <View style={styles.mobileHeaderTools}>
                 <Pressable
@@ -626,6 +626,11 @@ const navigationTranslations: Record<string, string> = {
   'Activity Log': 'ਗਤੀਵਿਧੀ ਲੌਗ',
   'My Calendar': 'ਮੇਰਾ ਕੈਲੰਡਰ',
   'Community Impact': "ਭਾਈਚਾਰੇ 'ਤੇ ਪ੍ਰਭਾਵ",
+  'Food Pantry': 'ਭੋਜਨ ਪੈਂਟਰੀ',
+  'QR Code': 'QR ਕੋਡ',
+  'Seva Bot': 'ਸੇਵਾ ਬੋਟ',
+  'Central Admin': 'ਕੇਂਦਰੀ ਪ੍ਰਬੰਧਕ',
+  'Sign out': 'ਲਾਗ ਆਉਟ',
   Seva: 'ਸੇਵਾ',
   Paath: 'ਪਾਠ',
   Events: 'ਸਮਾਗਮ',
