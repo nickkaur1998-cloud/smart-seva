@@ -323,9 +323,9 @@ function SmartSevaApp() {
           <View style={styles.landingFeatures}>
             {
               [
-                { symbol: '✦', title: 'Discover Seva', detail: 'Find community service opportunities.' },
-                { symbol: '◷', title: 'Track Hours', detail: 'Keep track of your seva participation.' },
-                { symbol: '✧', title: 'Earn Certificates', detail: 'Celebrate and recognize your service.' },
+                { symbol: '🙏', title: 'Discover Seva', detail: 'Find community service opportunities.' },
+                { symbol: '⏱', title: 'Track Hours', detail: 'Check in and check out of seva.' },
+                { symbol: '🏆', title: 'Earn Certificates', detail: 'Reach your goal and receive a certificate.' },
               ].map((feature) => (
                 <View key={feature.title} style={styles.landingFeatureCard}>
                   <Text style={styles.landingFeatureSymbol}>{feature.symbol}</Text>
@@ -356,11 +356,11 @@ function SmartSevaApp() {
             <Text style={styles.brandMarkText}>ੴ</Text>
           </View>
           <Text style={styles.eyebrow}>SEVA, TOGETHER</Text>
-          <Text style={styles.title}>{isRegistering ? 'Create account' : 'Welcome back'}</Text>
+          <Text style={styles.title}>{isRegistering ? 'Create Account' : 'Login'}</Text>
           <Text style={styles.subtitle}>
             {isRegistering
               ? 'Join your community and find ways to serve.'
-              : 'Sign in to find ways to serve your community.'}
+              : 'Sign in to your Smart Seva account.'}
           </Text>
 
           <View style={styles.form}>
@@ -424,7 +424,7 @@ function SmartSevaApp() {
               )}
             </Pressable>
           </View>
-          <Text style={styles.footer}>A little time can make a big difference.</Text>
+          <Text style={styles.footer}>{isRegistering ? 'Already a member?' : 'Student?'}</Text>
           <Pressable
             accessibilityRole="button"
             disabled={busy}
@@ -436,7 +436,7 @@ function SmartSevaApp() {
             style={styles.authToggle}
           >
             <Text style={styles.authToggleText}>
-              {isRegistering ? 'Already have an account? Sign in' : 'New to Smart Seva? Create an account'}
+              {isRegistering ? 'Login' : 'Create an account'}
             </Text>
           </Pressable>
           </ScrollView>
@@ -689,35 +689,39 @@ const styles = StyleSheet.create({
   },
   loginPage: {
     flex: 1,
-    paddingHorizontal: 24,
-    paddingVertical: 10,
+    paddingHorizontal: 20,
+    paddingVertical: 30,
+    justifyContent: 'center',
   },
   loginScrollContent: {
     flexGrow: 1,
     justifyContent: 'center',
-    paddingVertical: 12,
+    paddingVertical: 20,
+    width: '100%',
+    maxWidth: 520,
+    alignSelf: 'center',
   },
-  landingScroll: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: 22, paddingTop: 38, paddingBottom: 24 },
-  landingHero: { width: '100%', maxWidth: 820, alignSelf: 'center', alignItems: 'center', paddingVertical: 20 },
-  landingEmblem: { width: 76, height: 76, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(215,168,62,0.18)', borderWidth: 1, borderColor: 'rgba(255,231,161,0.58)', marginBottom: 24 },
-  landingEmblemText: { color: '#ffe7a1', fontSize: 43, fontWeight: '700' },
-  landingEyebrow: { color: '#ffe7a1', fontSize: 11, fontWeight: '800', letterSpacing: 2.1, textAlign: 'center' },
-  landingTitle: { color: '#fffaf0', fontSize: 52, lineHeight: 60, fontWeight: '800', letterSpacing: -1.5, textAlign: 'center', marginTop: 17, textShadowColor: 'rgba(244,190,75,0.22)', textShadowRadius: 18 },
-  landingTitleGold: { color: '#e7bd62' },
-  landingSubtitle: { color: '#c8cede', fontSize: 17, lineHeight: 27, textAlign: 'center', maxWidth: 650, marginTop: 19 },
-  landingActions: { width: '100%', maxWidth: 390, flexDirection: 'row', gap: 12, marginTop: 30 },
-  landingPrimaryButton: { flex: 1.4, minHeight: 52, borderRadius: 13, backgroundColor: '#d7a83e', borderWidth: 1, borderColor: '#ffe7a1', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 },
-  landingPrimaryButtonText: { color: '#111827', fontSize: 14, fontWeight: '800' },
-  landingSecondaryButton: { flex: 1, minHeight: 52, borderRadius: 13, backgroundColor: 'rgba(17,31,55,0.78)', borderWidth: 1, borderColor: 'rgba(255,231,161,0.42)', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 },
-  landingSecondaryButtonText: { color: '#ffe7a1', fontSize: 14, fontWeight: '800' },
-  landingFeatures: { width: '100%', maxWidth: 920, alignSelf: 'center', flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 12, marginTop: 24 },
-  landingFeatureCard: { flexGrow: 1, flexBasis: 190, maxWidth: 290, minHeight: 142, padding: 18, borderRadius: 17, backgroundColor: 'rgba(10,24,47,0.72)', borderWidth: 1, borderColor: 'rgba(255,231,161,0.20)', alignItems: 'center', justifyContent: 'center' },
-  landingFeatureSymbol: { color: '#e7bd62', fontSize: 25, fontWeight: '700', marginBottom: 9 },
-  landingFeatureTitle: { color: '#fff3cf', fontSize: 15, fontWeight: '800', textAlign: 'center' },
-  landingFeatureDetail: { color: '#c8cede', fontSize: 12, lineHeight: 18, textAlign: 'center', marginTop: 7 },
-  landingFooter: { color: '#9fa8bd', fontSize: 12, textAlign: 'center', marginTop: 24 },
+  landingScroll: { flexGrow: 1, paddingHorizontal: 20, paddingTop: 46, paddingBottom: 30 },
+  landingHero: { width: '100%', alignSelf: 'center', alignItems: 'center', paddingTop: 24, paddingBottom: 78, position: 'relative' },
+  landingEmblem: { width: 106, height: 106, borderRadius: 53, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(215,168,62,0.035)', borderWidth: 1, borderColor: 'rgba(215,168,62,0.68)', marginBottom: 10, shadowColor: '#d7a83e', shadowOpacity: 0.28, shadowRadius: 25, shadowOffset: { width: 0, height: 0 }, elevation: 8 },
+  landingEmblemText: { color: '#ffe7a1', fontSize: 60, fontWeight: '400', fontFamily: 'Noto Sans Gurmukhi, Segoe UI Symbol, serif' },
+  landingEyebrow: { color: '#9b9eb3', fontSize: 13, fontWeight: '500', letterSpacing: 1, textAlign: 'center', fontFamily: 'Trebuchet MS, Segoe UI, sans-serif' },
+  landingTitle: { color: '#ffffff', fontSize: 64, lineHeight: 74, fontWeight: '700', letterSpacing: 0, textAlign: 'center', marginTop: 15, fontFamily: 'Trebuchet MS, Segoe UI, sans-serif' },
+  landingTitleGold: { color: '#ffe7a1', textShadowColor: 'rgba(215,168,62,0.26)', textShadowRadius: 18 },
+  landingSubtitle: { color: '#aeb4c8', fontSize: 19, lineHeight: 30, textAlign: 'center', maxWidth: 700, marginTop: 25, fontFamily: 'Trebuchet MS, Segoe UI, sans-serif' },
+  landingActions: { width: '100%', maxWidth: 430, flexDirection: 'row', justifyContent: 'center', gap: 10, marginTop: 25 },
+  landingPrimaryButton: { flex: 1, minHeight: 48, borderRadius: 10, backgroundColor: '#d7a83e', borderWidth: 0, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 },
+  landingPrimaryButtonText: { color: '#061a2b', fontSize: 15, fontWeight: '700', fontFamily: 'Trebuchet MS, Segoe UI, sans-serif' },
+  landingSecondaryButton: { flex: 1, minHeight: 48, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.08)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 },
+  landingSecondaryButtonText: { color: '#ffffff', fontSize: 15, fontWeight: '700', fontFamily: 'Trebuchet MS, Segoe UI, sans-serif' },
+  landingFeatures: { width: '100%', maxWidth: 1150, alignSelf: 'center', flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 20, marginTop: 0 },
+  landingFeatureCard: { flexGrow: 1, flexBasis: 240, maxWidth: 370, minHeight: 175, padding: 28, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.055)', borderWidth: 1, borderColor: 'rgba(215,168,62,0.22)', alignItems: 'center', justifyContent: 'center', shadowColor: '#000000', shadowOpacity: 0.16, shadowRadius: 24, shadowOffset: { width: 0, height: 10 }, elevation: 4 },
+  landingFeatureSymbol: { color: '#ffe7a1', fontSize: 36, fontWeight: '700', marginBottom: 9 },
+  landingFeatureTitle: { color: '#ffffff', fontSize: 20, fontWeight: '700', textAlign: 'center', fontFamily: 'Trebuchet MS, Segoe UI, sans-serif' },
+  landingFeatureDetail: { color: '#aeb4c8', fontSize: 15, lineHeight: 24, textAlign: 'center', marginTop: 7, fontFamily: 'Trebuchet MS, Segoe UI, sans-serif' },
+  landingFooter: { color: '#9fa8bd', fontSize: 13, textAlign: 'center', marginTop: 28, fontFamily: 'Trebuchet MS, Segoe UI, sans-serif' },
   authBack: { alignSelf: 'flex-start', paddingVertical: 10, marginBottom: 12 },
-  authBackText: { color: '#ffe7a1', fontSize: 13, fontWeight: '700' },
+  authBackText: { color: '#ffe7a1', fontSize: 13, fontWeight: '700', fontFamily: 'Trebuchet MS, Segoe UI, sans-serif' },
   brandMark: {
     width: 64,
     height: 64,
@@ -746,49 +750,51 @@ const styles = StyleSheet.create({
     letterSpacing: 1.8,
   },
   title: {
-    color: '#fffaf0',
-    fontSize: 34,
-    fontWeight: '800',
+    color: '#ffffff',
+    fontSize: 42,
+    fontWeight: '700',
     letterSpacing: -0.8,
     marginTop: 8,
     textShadowColor: 'rgba(244,190,75,0.30)',
     textShadowRadius: 18,
   },
   subtitle: {
-    color: '#c8cede',
+    color: '#aeb4c8',
     fontSize: 15,
-    lineHeight: 22,
+    lineHeight: 24,
     marginTop: 7,
   },
   form: {
-    marginTop: 34,
-    padding: 20,
-    borderRadius: 22,
-    backgroundColor: 'rgba(10,24,47,0.70)',
+    marginTop: 20,
+    padding: 28,
+    borderRadius: 18,
+    backgroundColor: 'rgba(255,255,255,0.055)',
     borderWidth: 1,
-    borderColor: 'rgba(255,231,161,0.28)',
-    shadowColor: '#d7a83e',
+    borderColor: 'rgba(215,168,62,0.22)',
+    shadowColor: '#000000',
     shadowOpacity: 0.16,
     shadowRadius: 24,
-    shadowOffset: { width: 0, height: 8 },
-    elevation: 5,
+    shadowOffset: { width: 0, height: 10 },
+    elevation: 4,
   },
   label: {
-    color: '#e2e8f0',
-    fontSize: 13,
+    color: '#ffffff',
+    fontSize: 14,
     fontWeight: '600',
-    marginBottom: 8,
+    marginBottom: 0,
+    fontFamily: 'Trebuchet MS, Segoe UI, sans-serif',
   },
   input: {
-    backgroundColor: 'rgba(31,45,72,0.62)',
-    borderColor: 'rgba(255,231,161,0.34)',
+    backgroundColor: '#080d1b',
+    borderColor: 'rgba(255,255,255,0.15)',
     borderWidth: 1,
-    borderRadius: 13,
+    borderRadius: 10,
     color: '#f8fafc',
-    fontSize: 16,
-    paddingHorizontal: 15,
+    fontSize: 15,
+    paddingHorizontal: 14,
     paddingVertical: 14,
-    marginBottom: 19,
+    marginBottom: 17,
+    fontFamily: 'Trebuchet MS, Segoe UI, sans-serif',
   },
   primaryButton: {
     minHeight: 52,
