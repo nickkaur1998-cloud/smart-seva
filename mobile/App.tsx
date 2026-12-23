@@ -426,25 +426,16 @@ function SmartSevaApp() {
                 <Text style={styles.adminHeaderTitle}>Smart Seva</Text>
                 <Text style={styles.adminHeaderSubtitle}>{translated ? 'ਕੇਂਦਰੀ ਪ੍ਰਬੰਧਕ' : 'Central Admin'}</Text>
               </View>
-              <View style={styles.mobileHeaderTools}>
-                <Pressable
-                  accessibilityLabel={translated ? 'Show English' : 'Translate to Punjabi'}
-                  accessibilityRole="button"
-                  onPress={() => setTranslated((current) => !current)}
-                  style={styles.mobileTranslateButton}
-                >
-                  <Text style={styles.mobileTranslateText}>{translated ? 'EN' : 'ਪੰਜਾਬੀ'}</Text>
-                </Pressable>
-                <Pressable
-                  accessibilityLabel="Open notifications"
-                  accessibilityRole="button"
-                  onPress={() => void navigate('/notifications')}
-                  style={styles.adminProfile}
-                >
-                  <View style={styles.notificationBell} />
-                  <View style={styles.notificationBellBase} />
-                </Pressable>
-              </View>
+              <Pressable
+                accessibilityLabel="Open profile"
+                accessibilityRole="button"
+                onPress={() => void navigate('/profile')}
+                style={styles.adminProfile}
+              >
+                <View style={styles.profileHead} />
+                <View style={styles.profileShoulders} />
+                <View style={styles.profileOnline} />
+              </Pressable>
             </View>
           ) : (
             <View style={styles.mobileHeaderRow}>
@@ -816,15 +807,17 @@ const styles = StyleSheet.create({
     minHeight: 58,
   },
   adminHeader: {
-    minHeight: 142,
-    paddingTop: 8,
-    paddingBottom: 5,
+    minHeight: 270,
+    paddingTop: 12,
+    paddingBottom: 8,
     backgroundColor: 'transparent',
     borderBottomWidth: 0,
+    shadowOpacity: 0,
+    elevation: 0,
   },
   adminMobileHeader: {
     width: '100%',
-    minHeight: 128,
+    minHeight: 242,
     flexDirection: 'row',
     alignItems: 'flex-start',
     justifyContent: 'space-between',
@@ -837,42 +830,45 @@ const styles = StyleSheet.create({
     marginTop: -2,
   },
   adminHeaderKhanda: {
-    color: '#f3c65e',
-    fontSize: 48,
-    lineHeight: 52,
+    color: '#f8d47e',
+    fontSize: 62,
+    lineHeight: 68,
     fontWeight: '700',
-    textShadowColor: 'rgba(244,190,75,0.65)',
-    textShadowRadius: 12,
+    textShadowColor: 'rgba(244,190,75,0.78)',
+    textShadowRadius: 18,
   },
   adminHeaderTitle: {
-    color: '#f5c66b',
-    fontSize: 22,
-    lineHeight: 25,
+    color: '#f8d17b',
+    fontSize: 24,
+    lineHeight: 29,
     fontWeight: '800',
-    letterSpacing: 0.2,
-    textShadowColor: 'rgba(244,190,75,0.25)',
-    textShadowRadius: 8,
+    letterSpacing: 0.35,
+    textShadowColor: 'rgba(244,190,75,0.42)',
+    textShadowRadius: 13,
   },
   adminHeaderSubtitle: {
-    color: '#f1d18c',
-    fontSize: 15,
-    fontWeight: '600',
-    marginTop: 1,
+    color: '#f6d99a',
+    fontSize: 17,
+    fontWeight: '500',
+    letterSpacing: 0.25,
+    marginTop: 2,
   },
   adminProfile: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: 'rgba(20,34,58,0.84)',
+    width: 54,
+    height: 54,
+    borderRadius: 27,
+    backgroundColor: 'rgba(20,34,58,0.76)',
     borderWidth: 1,
-    borderColor: 'rgba(238,205,137,0.45)',
+    borderColor: 'rgba(238,205,137,0.58)',
     alignItems: 'center',
     justifyContent: 'center',
     marginLeft: 8,
     marginTop: 0,
     shadowColor: '#e9bd68',
-    shadowOpacity: 0.18,
-    shadowRadius: 8,
+    shadowOpacity: 0.30,
+    shadowRadius: 13,
+    shadowOffset: { width: 0, height: 0 },
+    elevation: 6,
   },
   notificationBell: {
     width: 16,
