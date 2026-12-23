@@ -550,12 +550,42 @@ function RenderNode({
         context.onOpenExternal(href);
       }
     };
-    if (classes.has('dashboard-action-card') || classes.has('button') || classes.has('recommended-seva-card')) {
+    if (classes.has('dashboard-action-card')) {
+      const isActionPart = (candidate: MobileMarkupNode, className: string): boolean => {
+        if (typeof candidate === 'string') return false;
+        if ((candidate.attrs.class || '').split(/\\s+/).includes(className)) return true;
+        return candidate.children.some((child) => isActionPart(child, className));
+      };
+      const iconNodes = children.filter((child) => isActionPart(child, 'dashboard-action-icon'));
+      const arrowNodes = children.filter((child) => isActionPart(child, 'dashboard-action-arrow'));
+      const textNodes = children.filter((child) =>
+        !isActionPart(child, 'dashboard-action-icon') && !isActionPart(child, 'dashboard-action-arrow')
+      );
       return (
         <Pressable onPress={activate} style={({ pressed }) => [
           styles.linkCard,
-          (classes.has('dashboard-action-card') || classes.has('button')) && styles.actionCard,
-          classes.has('dashboard-action-card') && styles.dashboardActionCard,
+          styles.dashboardActionCard,
+          pressed && styles.pressed,
+        ]}>
+          {iconNodes.map((child, index) => (
+            <RenderNode context={context} key={'action-icon-' + index} node={child} onSubmit={onSubmit} />
+          ))}
+          <View style={styles.dashboardActionText}>
+            {textNodes.map((child, index) => (
+              <RenderNode context={context} key={'action-text-' + index} node={child} onSubmit={onSubmit} />
+            ))}
+          </View>
+          {arrowNodes.map((child, index) => (
+            <RenderNode context={context} key={'action-arrow-' + index} node={child} onSubmit={onSubmit} />
+          ))}
+        </Pressable>
+      );
+    }
+    if (classes.has('button') || classes.has('recommended-seva-card')) {
+      return (
+        <Pressable onPress={activate} style={({ pressed }) => [
+          styles.linkCard,
+          classes.has('button') && styles.actionCard,
           pressed && styles.pressed,
         ]}>
           {childNodes}
@@ -1077,6 +1107,15 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     textShadowColor: 'rgba(255,218,130,0.18)',
     textShadowRadius: 3,
+  },
+  dashboardActionText: {
+    flex: 1,
+    minWidth: 0,
+    flexDirection: 'column',
+    justifyContent: 'center',
+    alignItems: 'flex-start',
+    paddingLeft: 2,
+    paddingRight: 8,
   },
   dashboardActionLabel: {
     fontFamily: 'Manrope_700Bold',
