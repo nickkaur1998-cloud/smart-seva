@@ -807,8 +807,8 @@ const styles = StyleSheet.create({
     minHeight: 58,
   },
   adminHeader: {
-    minHeight: 244,
-    paddingTop: 10,
+    minHeight: 168,
+    paddingTop: 6,
     paddingBottom: 0,
     backgroundColor: 'transparent',
     borderBottomWidth: 0,
@@ -817,7 +817,7 @@ const styles = StyleSheet.create({
   },
   adminMobileHeader: {
     width: '100%',
-    minHeight: 224,
+    minHeight: 148,
     flexDirection: 'row',
     alignItems: 'flex-start',
     justifyContent: 'space-between',
