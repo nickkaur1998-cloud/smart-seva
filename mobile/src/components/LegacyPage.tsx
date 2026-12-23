@@ -438,7 +438,7 @@ async function translateMarkup(nodes: MobileMarkupNode[]): Promise<MobileMarkupN
 
 function removeDuplicateDashboardBrand(node: MobileMarkupNode): MobileMarkupNode | null {
   if (typeof node === 'string') return node;
-  const classes = new Set((node.attrs.class || '').split(/\\s+/).filter(Boolean));
+  const classes = new Set((node.attrs.class || '').split(/\s+/).filter(Boolean));
   if (classes.has('dashboard-brand')) return null;
   return { ...node, children: node.children.map(removeDuplicateDashboardBrand).filter((child): child is MobileMarkupNode => child !== null) };
 }
