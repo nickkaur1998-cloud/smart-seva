@@ -7,7 +7,6 @@ import {
   Image,
   Platform,
   StyleSheet,
-  Text,
   View,
   useWindowDimensions,
 } from 'react-native';
@@ -55,7 +54,7 @@ export function StarryBackground({ templeBackdrop = false }: { templeBackdrop?: 
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
       {templeBackdrop ? (
         <Image
-          source={{ uri: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/Golden_Temple_%28Harmandir_Sahib%29_at_night%2C_Amritsar%2C_Punjab%2C_India_%282017%29_1.jpg/1280px-Golden_Temple_%28Harmandir_Sahib%29_at_night%2C_Amritsar%2C_Punjab%2C_India_%282017%29_1.jpg' }}
+          source={require('../../assets/Golden Temple Beneath the Starry Sky.png')}
           resizeMode="cover"
           style={styles.templePhoto}
         />
@@ -69,7 +68,7 @@ export function StarryBackground({ templeBackdrop = false }: { templeBackdrop?: 
       {templeBackdrop ? (
         <>
           <Image
-            source={{ uri: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/Golden_Temple_%28Harmandir_Sahib%29_at_night%2C_Amritsar%2C_Punjab%2C_India_%282017%29_1.jpg/1280px-Golden_Temple_%28Harmandir_Sahib%29_at_night%2C_Amritsar%2C_Punjab%2C_India_%282017%29_1.jpg' }}
+            source={require('../../assets/Golden Temple Beneath the Starry Sky.png')}
             resizeMode="cover"
             style={styles.templeFooterPhoto}
           />
@@ -81,9 +80,6 @@ export function StarryBackground({ templeBackdrop = false }: { templeBackdrop?: 
             style={styles.templeFooterShade}
           />
         </>
-      ) : null}
-      {templeBackdrop ? (
-        <Text style={styles.photoCredit}>Photo: Manpreet Singh Dhillon · Wikimedia Commons · CC BY-SA 4.0 · creativecommons.org/licenses/by-sa/4.0</Text>
       ) : null}
       
       {stars.map((star) => (
@@ -287,14 +283,6 @@ const styles = StyleSheet.create({
     bottom: 0,
     width: '100%',
     height: '27%',
-  },
-  photoCredit: {
-    position: 'absolute',
-    bottom: 3,
-    right: 6,
-    zIndex: 2,
-    color: 'rgba(224,231,242,0.48)',
-    fontSize: 6,
   },
   nebula: {
     position: 'absolute',
