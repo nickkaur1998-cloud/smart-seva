@@ -113,6 +113,7 @@ function SmartSevaApp() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isRegistering, setIsRegistering] = useState(false);
+  const [showAuthPage, setShowAuthPage] = useState(false);
   const [busy, setBusy] = useState(false);
   const [largeText, setLargeText] = useState(false);
   const [translated, setTranslated] = useState(false);
@@ -299,6 +300,47 @@ function SmartSevaApp() {
     );
   }
 
+  if (!session && !showAuthPage) {
+    return (
+      <SafeAreaView style={styles.safeArea}>
+        <StarryBackground />
+        <StatusBar style="light" />
+        <ScrollView contentContainerStyle={styles.landingScroll} showsVerticalScrollIndicator={false}>
+          <View style={styles.landingHero}>
+            <View style={styles.landingEmblem}><Text style={styles.landingEmblemText}>ੴ</Text></View>
+            <Text style={styles.landingEyebrow}>SEVA  •  SANGAT  •  COMMUNITY</Text>
+            <Text style={styles.landingTitle}>Serve. <Text style={styles.landingTitleGold}>Track.</Text>{'\n'}Achieve.</Text>
+            <Text style={styles.landingSubtitle}>Smart Seva helps students participate in community service, track verified hours, and earn certificates.</Text>
+            <View style={styles.landingActions}>
+              <Pressable accessibilityRole="button" onPress={() => { setIsRegistering(true); setShowAuthPage(true); setError(''); setNotice(''); }} style={styles.landingPrimaryButton}>
+                <Text style={styles.landingPrimaryButtonText}>Create Account  →</Text>
+              </Pressable>
+              <Pressable accessibilityRole="button" onPress={() => { setIsRegistering(false); setShowAuthPage(true); setError(''); setNotice(''); }} style={styles.landingSecondaryButton}>
+                <Text style={styles.landingSecondaryButtonText}>Login</Text>
+              </Pressable>
+            </View>
+          </View>
+          <View style={styles.landingFeatures}>
+            {
+              [
+                { symbol: '✦', title: 'Discover Seva', detail: 'Find community service opportunities.' },
+                { symbol: '◷', title: 'Track Hours', detail: 'Keep track of your seva participation.' },
+                { symbol: '✧', title: 'Earn Certificates', detail: 'Celebrate and recognize your service.' },
+              ].map((feature) => (
+                <View key={feature.title} style={styles.landingFeatureCard}>
+                  <Text style={styles.landingFeatureSymbol}>{feature.symbol}</Text>
+                  <Text style={styles.landingFeatureTitle}>{feature.title}</Text>
+                  <Text style={styles.landingFeatureDetail}>{feature.detail}</Text>
+                </View>
+              ))
+            }
+          </View>
+          <Text style={styles.landingFooter}>A little time can make a big difference.</Text>
+        </ScrollView>
+      </SafeAreaView>
+    );
+  }
+
   if (!session) {
     return (
       <SafeAreaView style={styles.safeArea}>
@@ -309,6 +351,7 @@ function SmartSevaApp() {
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         >
           <ScrollView contentContainerStyle={styles.loginScrollContent} keyboardShouldPersistTaps="handled">
+          <Pressable accessibilityRole="button" onPress={() => { setShowAuthPage(false); setError(''); setNotice(''); }} style={styles.authBack}><Text style={styles.authBackText}>← Back to home</Text></Pressable>
           <View style={styles.brandMark}>
             <Text style={styles.brandMarkText}>ੴ</Text>
           </View>
@@ -654,6 +697,27 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingVertical: 12,
   },
+  landingScroll: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: 22, paddingTop: 38, paddingBottom: 24 },
+  landingHero: { width: '100%', maxWidth: 820, alignSelf: 'center', alignItems: 'center', paddingVertical: 20 },
+  landingEmblem: { width: 76, height: 76, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(215,168,62,0.18)', borderWidth: 1, borderColor: 'rgba(255,231,161,0.58)', marginBottom: 24 },
+  landingEmblemText: { color: '#ffe7a1', fontSize: 43, fontWeight: '700' },
+  landingEyebrow: { color: '#ffe7a1', fontSize: 11, fontWeight: '800', letterSpacing: 2.1, textAlign: 'center' },
+  landingTitle: { color: '#fffaf0', fontSize: 52, lineHeight: 60, fontWeight: '800', letterSpacing: -1.5, textAlign: 'center', marginTop: 17, textShadowColor: 'rgba(244,190,75,0.22)', textShadowRadius: 18 },
+  landingTitleGold: { color: '#e7bd62' },
+  landingSubtitle: { color: '#c8cede', fontSize: 17, lineHeight: 27, textAlign: 'center', maxWidth: 650, marginTop: 19 },
+  landingActions: { width: '100%', maxWidth: 390, flexDirection: 'row', gap: 12, marginTop: 30 },
+  landingPrimaryButton: { flex: 1.4, minHeight: 52, borderRadius: 13, backgroundColor: '#d7a83e', borderWidth: 1, borderColor: '#ffe7a1', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 },
+  landingPrimaryButtonText: { color: '#111827', fontSize: 14, fontWeight: '800' },
+  landingSecondaryButton: { flex: 1, minHeight: 52, borderRadius: 13, backgroundColor: 'rgba(17,31,55,0.78)', borderWidth: 1, borderColor: 'rgba(255,231,161,0.42)', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 },
+  landingSecondaryButtonText: { color: '#ffe7a1', fontSize: 14, fontWeight: '800' },
+  landingFeatures: { width: '100%', maxWidth: 920, alignSelf: 'center', flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 12, marginTop: 24 },
+  landingFeatureCard: { flexGrow: 1, flexBasis: 190, maxWidth: 290, minHeight: 142, padding: 18, borderRadius: 17, backgroundColor: 'rgba(10,24,47,0.72)', borderWidth: 1, borderColor: 'rgba(255,231,161,0.20)', alignItems: 'center', justifyContent: 'center' },
+  landingFeatureSymbol: { color: '#e7bd62', fontSize: 25, fontWeight: '700', marginBottom: 9 },
+  landingFeatureTitle: { color: '#fff3cf', fontSize: 15, fontWeight: '800', textAlign: 'center' },
+  landingFeatureDetail: { color: '#c8cede', fontSize: 12, lineHeight: 18, textAlign: 'center', marginTop: 7 },
+  landingFooter: { color: '#9fa8bd', fontSize: 12, textAlign: 'center', marginTop: 24 },
+  authBack: { alignSelf: 'flex-start', paddingVertical: 10, marginBottom: 12 },
+  authBackText: { color: '#ffe7a1', fontSize: 13, fontWeight: '700' },
   brandMark: {
     width: 64,
     height: 64,
