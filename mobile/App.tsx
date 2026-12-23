@@ -106,8 +106,9 @@ export default function App() {
 
 function SmartSevaApp() {
   const [fontsLoaded] = useFonts({ Manrope_400Regular, Manrope_500Medium, Manrope_600SemiBold, Manrope_700Bold, Manrope_800ExtraBold });
-  const { width: viewportWidth } = useWindowDimensions();
+  const { width: viewportWidth, height: viewportHeight } = useWindowDimensions();
   const compact = viewportWidth < 680;
+  const shortScreen = viewportHeight < 760;
   const [session, setSession] = useState<StoredSession | null>(null);
   const [page, setPage] = useState<MobilePage | null>(null);
   const [path, setPath] = useState('/dashboard');
@@ -307,13 +308,13 @@ function SmartSevaApp() {
       <SafeAreaView style={styles.safeArea}>
         <StarryBackground templeBackdrop />
         <StatusBar style="light" />
-        <ScrollView contentContainerStyle={styles.landingScroll} showsVerticalScrollIndicator={false}>
-          <View style={styles.landingHero}>
-            <View style={styles.landingEmblem}><Text style={styles.landingEmblemText}>ੴ</Text></View>
+        <ScrollView contentContainerStyle={[styles.landingScroll, compact && styles.landingScrollCompact, shortScreen && compact && styles.landingScrollShort]} showsVerticalScrollIndicator={false}>
+          <View style={[styles.landingHero, compact && styles.landingHeroCompact, shortScreen && compact && styles.landingHeroShort]}>
+            <View style={[styles.landingEmblem, compact && styles.landingEmblemCompact]}><Text style={[styles.landingEmblemText, compact && styles.landingEmblemTextCompact]}>ੴ</Text></View>
             <Text style={styles.landingEyebrow}>SEVA  •  SANGAT  •  COMMUNITY</Text>
-            <Text style={styles.landingTitle}>Serve. <Text style={styles.landingTitleGold}>Track.</Text>{'\n'}Achieve.</Text>
-            <Text style={styles.landingSubtitle}>Smart Seva helps students participate in community service, track verified hours, and earn certificates.</Text>
-            <View style={styles.landingActions}>
+            <Text style={[styles.landingTitle, compact && styles.landingTitleCompact]}>Serve. <Text style={styles.landingTitleGold}>Track.</Text>{'\n'}Achieve.</Text>
+            <Text style={[styles.landingSubtitle, compact && styles.landingSubtitleCompact]}>Smart Seva helps students participate in community service, track verified hours, and earn certificates.</Text>
+            <View style={[styles.landingActions, compact && styles.landingActionsCompact]}>
               <Pressable accessibilityRole="button" onPress={() => { setIsRegistering(true); setShowAuthPage(true); setError(''); setNotice(''); }} style={styles.landingPrimaryButton}>
                 <Text style={styles.landingPrimaryButtonText}>Create Account  →</Text>
               </Pressable>
@@ -322,22 +323,22 @@ function SmartSevaApp() {
               </Pressable>
             </View>
           </View>
-          <View style={styles.landingFeatures}>
+          <View style={[styles.landingFeatures, compact && styles.landingFeaturesCompact]}>
             {
               [
                 { symbol: '🙏', title: 'Discover Seva', detail: 'Find community service opportunities.' },
                 { symbol: '⏱', title: 'Track Hours', detail: 'Check in and check out of seva.' },
                 { symbol: '🏆', title: 'Earn Certificates', detail: 'Reach your goal and receive a certificate.' },
               ].map((feature) => (
-                <View key={feature.title} style={styles.landingFeatureCard}>
-                  <Text style={styles.landingFeatureSymbol}>{feature.symbol}</Text>
-                  <Text style={styles.landingFeatureTitle}>{feature.title}</Text>
-                  <Text style={styles.landingFeatureDetail}>{feature.detail}</Text>
+                <View key={feature.title} style={[styles.landingFeatureCard, compact && styles.landingFeatureCardCompact]}>
+                  <Text style={[styles.landingFeatureSymbol, compact && styles.landingFeatureSymbolCompact]}>{feature.symbol}</Text>
+                  <Text style={[styles.landingFeatureTitle, compact && styles.landingFeatureTitleCompact]}>{feature.title}</Text>
+                  <Text style={[styles.landingFeatureDetail, compact && styles.landingFeatureDetailCompact]}>{feature.detail}</Text>
                 </View>
               ))
             }
           </View>
-          <Text style={styles.landingFooter}>A little time can make a big difference.</Text>
+          <Text style={[styles.landingFooter, compact && styles.landingFooterCompact]}>A little time can make a big difference.</Text>
         </ScrollView>
       </SafeAreaView>
     );
@@ -705,17 +706,26 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   landingScroll: { flexGrow: 1, paddingHorizontal: 20, paddingTop: 46, paddingBottom: 30 },
+  landingScrollCompact: { justifyContent: 'space-between', paddingHorizontal: 16, paddingTop: 8, paddingBottom: 8, gap: 8 },
+  landingScrollShort: { paddingTop: 3, paddingBottom: 4, gap: 4 },
   landingHero: { width: '100%', alignSelf: 'center', alignItems: 'center', paddingTop: 24, paddingBottom: 78, position: 'relative' },
+  landingHeroCompact: { paddingTop: 2, paddingBottom: 4 },
+  landingHeroShort: { paddingTop: 0, paddingBottom: 0 },
   landingEmblem: { width: 106, height: 106, borderRadius: 53, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(215,168,62,0.035)', borderWidth: 1, borderColor: 'rgba(215,168,62,0.68)', marginBottom: 10, shadowColor: '#d7a83e', shadowOpacity: 0.28, shadowRadius: 25, shadowOffset: { width: 0, height: 0 }, elevation: 8 },
   landingEmblemText: { color: '#ffe7a1', fontFamily: 'Manrope_400Regular',
     fontSize: 60, fontWeight: '400', fontFamily: 'Manrope_700Bold' },
+  landingEmblemCompact: { width: 56, height: 56, borderRadius: 28, marginBottom: 5 },
+  landingEmblemTextCompact: { fontSize: 34 },
   landingEyebrow: { color: '#9b9eb3', fontFamily: 'Manrope_400Regular',
     fontSize: 13, fontWeight: '500', letterSpacing: 1, textAlign: 'center', fontFamily: 'Manrope_400Regular' },
+  landingTitleCompact: { fontSize: 39, lineHeight: 43, marginTop: 4 },
   landingTitle: { color: '#ffffff', fontFamily: 'Manrope_800ExtraBold',
     fontSize: 64, lineHeight: 74, fontWeight: '700', letterSpacing: 0, textAlign: 'center', marginTop: 15, fontFamily: 'Manrope_400Regular' },
   landingTitleGold: { color: '#ffe7a1', textShadowColor: 'rgba(215,168,62,0.26)', textShadowRadius: 18 },
+  landingSubtitleCompact: { fontSize: 12, lineHeight: 17, marginTop: 8, paddingHorizontal: 5 },
   landingSubtitle: { color: '#aeb4c8', fontFamily: 'Manrope_400Regular',
     fontSize: 19, lineHeight: 30, textAlign: 'center', maxWidth: 700, marginTop: 25, fontFamily: 'Manrope_400Regular' },
+  landingActionsCompact: { marginTop: 12, maxWidth: 390 },
   landingActions: { width: '100%', maxWidth: 430, flexDirection: 'row', justifyContent: 'center', gap: 10, marginTop: 25 },
   landingPrimaryButton: { flex: 1, minHeight: 48, borderRadius: 10, backgroundColor: '#d7a83e', borderWidth: 0, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 },
   landingPrimaryButtonText: { color: '#061a2b', fontFamily: 'Manrope_400Regular',
@@ -723,14 +733,20 @@ const styles = StyleSheet.create({
   landingSecondaryButton: { flex: 1, minHeight: 48, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.08)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 },
   landingSecondaryButtonText: { color: '#ffffff', fontFamily: 'Manrope_400Regular',
     fontSize: 15, fontWeight: '700', fontFamily: 'Manrope_400Regular' },
+  landingFeaturesCompact: { flexWrap: 'nowrap', gap: 7, marginTop: 0 },
   landingFeatures: { width: '100%', maxWidth: 1150, alignSelf: 'center', flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 20, marginTop: 0 },
+  landingFeatureCardCompact: { flexGrow: 1, flexBasis: 0, minWidth: 0, minHeight: 106, paddingHorizontal: 7, paddingVertical: 9, borderRadius: 12 },
   landingFeatureCard: { flexGrow: 1, flexBasis: 240, maxWidth: 370, minHeight: 175, padding: 28, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.055)', borderWidth: 1, borderColor: 'rgba(215,168,62,0.22)', alignItems: 'center', justifyContent: 'center', shadowColor: '#000000', shadowOpacity: 0.16, shadowRadius: 24, shadowOffset: { width: 0, height: 10 }, elevation: 4 },
+  landingFeatureSymbolCompact: { fontSize: 22, marginBottom: 4 },
   landingFeatureSymbol: { color: '#ffe7a1', fontFamily: 'Manrope_400Regular',
     fontSize: 36, fontWeight: '700', marginBottom: 9 },
+  landingFeatureTitleCompact: { fontSize: 11, lineHeight: 14 },
   landingFeatureTitle: { color: '#ffffff', fontFamily: 'Manrope_700Bold',
     fontSize: 20, fontWeight: '700', textAlign: 'center', fontFamily: 'Manrope_400Regular' },
+  landingFeatureDetailCompact: { fontSize: 9, lineHeight: 12, marginTop: 4 },
   landingFeatureDetail: { color: '#aeb4c8', fontFamily: 'Manrope_400Regular',
     fontSize: 15, lineHeight: 24, textAlign: 'center', marginTop: 7, fontFamily: 'Manrope_400Regular' },
+  landingFooterCompact: { fontSize: 10, marginTop: 4 },
   landingFooter: { color: '#9fa8bd', fontFamily: 'Manrope_400Regular',
     fontSize: 13, textAlign: 'center', marginTop: 28, fontFamily: 'Manrope_400Regular' },
   authBack: { alignSelf: 'flex-start', paddingVertical: 10, marginBottom: 12 },
