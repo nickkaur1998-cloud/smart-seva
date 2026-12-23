@@ -52,13 +52,6 @@ export function StarryBackground({ templeBackdrop = false }: { templeBackdrop?: 
 
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-      {templeBackdrop ? (
-        <Image
-          source={require('../../assets/Golden Temple Beneath the Starry Sky.png')}
-          resizeMode="cover"
-          style={styles.templePhoto}
-        />
-      ) : null}
       <LinearGradient
         colors={templeBackdrop ? ['rgba(3,10,29,0.10)', 'rgba(8,15,36,0.28)', 'rgba(7,19,38,0.92)', '#071326'] : ['#030a1d', '#080f24', '#030611']}
         end={{ x: 0.9, y: 1 }}
@@ -258,23 +251,14 @@ function ShootingStar({
 }
 
 const styles = StyleSheet.create({
-  templePhoto: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    width: '100%',
-    height: '37%',
-    opacity: 0.78,
-  },
   templeFooterPhoto: {
     position: 'absolute',
     left: 0,
     right: 0,
     bottom: 0,
     width: '100%',
-    height: '27%',
-    opacity: 0.62,
+    height: '46%',
+    opacity: 0.88,
   },
   templeFooterShade: {
     position: 'absolute',
@@ -282,7 +266,7 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     width: '100%',
-    height: '27%',
+    height: '46%',
   },
   nebula: {
     position: 'absolute',
