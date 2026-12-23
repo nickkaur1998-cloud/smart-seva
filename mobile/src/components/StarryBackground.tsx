@@ -61,7 +61,7 @@ export function StarryBackground({ templeBackdrop = false }: { templeBackdrop?: 
         />
       ) : null}
       <LinearGradient
-        colors={templeBackdrop ? ['rgba(3,10,29,0.20)', 'rgba(8,15,36,0.43)', '#071326', '#030611'] : ['#030a1d', '#080f24', '#030611']}
+        colors={templeBackdrop ? ['rgba(3,10,29,0.10)', 'rgba(8,15,36,0.28)', 'rgba(7,19,38,0.92)', '#071326'] : ['#030a1d', '#080f24', '#030611']}
         end={{ x: 0.9, y: 1 }}
         start={{ x: 0.1, y: 0 }}
         style={StyleSheet.absoluteFill}
@@ -69,20 +69,12 @@ export function StarryBackground({ templeBackdrop = false }: { templeBackdrop?: 
       {templeBackdrop ? (
         <Text style={styles.photoCredit}>Photo: Manpreet Singh Dhillon · Wikimedia Commons · CC BY-SA 4.0 · creativecommons.org/licenses/by-sa/4.0</Text>
       ) : null}
-      <View style={[styles.nebula, styles.nebulaTop]} />
-      <View style={[styles.nebula, styles.nebulaBottom]} />
+      
       {stars.map((star) => (
         <SkyStar key={star.id} reduceMotion={reduceMotion} star={star} />
       ))}
-      {!reduceMotion && width > 0 && height > 0 ? (
-        <ShootingStar height={height} index={0} width={width} />
-      ) : null}
-      {!reduceMotion && width > 0 && height > 0 ? (
-        <ShootingStar height={height} index={1} width={width} />
-      ) : null}
-      <Text style={[styles.constellation, styles.constellationOne]}>ੴ</Text>
-      <Text style={[styles.constellation, styles.constellationTwo]}>ੴ</Text>
-      <Text style={[styles.constellation, styles.constellationThree]}>ੴ</Text>
+      
+      
     </View>
   );
 }
@@ -95,15 +87,15 @@ function createStars(width: number, height: number): Star[] {
   };
 
   return Array.from(
-    { length: Math.min(92, Math.max(56, Math.round((width * height) / 9000))) },
+    { length: 28 },
     (_, id) => {
       const depth = random() < 0.6 ? 0 : random() < 0.6 ? 1 : 2;
       const bright = random() < 0.08 * (depth + 1);
       return {
         id,
         x: random(),
-        y: random(),
-        size: bright ? 2 + random() * 1.4 : 0.8 + random() * (0.7 + depth * 0.4),
+        y: random() * 0.58,
+        size: 0.8 + random() * 0.8,
         color: starColors[Math.floor(random() * starColors.length)],
         baseOpacity: 0.22 + random() * 0.3,
         depth,
@@ -260,8 +252,8 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     width: '100%',
-    height: '61%',
-    opacity: 0.66,
+    height: '48%',
+    opacity: 0.72,
   },
   photoCredit: {
     position: 'absolute',
