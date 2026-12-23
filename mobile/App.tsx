@@ -1,4 +1,5 @@
 import { StatusBar } from 'expo-status-bar';
+import { useFonts, Manrope_400Regular, Manrope_500Medium, Manrope_600SemiBold, Manrope_700Bold, Manrope_800ExtraBold } from '@expo-google-fonts/manrope';
 import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
@@ -104,6 +105,7 @@ export default function App() {
 }
 
 function SmartSevaApp() {
+  const [fontsLoaded] = useFonts({ Manrope_400Regular, Manrope_500Medium, Manrope_600SemiBold, Manrope_700Bold, Manrope_800ExtraBold });
   const { width: viewportWidth } = useWindowDimensions();
   const compact = viewportWidth < 680;
   const [session, setSession] = useState<StoredSession | null>(null);
@@ -290,10 +292,10 @@ function SmartSevaApp() {
     setNotice('');
   }
 
-  if (starting) {
+  if (starting || !fontsLoaded) {
     return (
       <View style={styles.centered}>
-        <StarryBackground />
+        <StarryBackground templeBackdrop />
         <ActivityIndicator size="large" color="#d7a83e" />
         <Text style={styles.loadingText}>Loading Smart Seva…</Text>
       </View>
@@ -704,8 +706,8 @@ const styles = StyleSheet.create({
   landingScroll: { flexGrow: 1, paddingHorizontal: 20, paddingTop: 46, paddingBottom: 30 },
   landingHero: { width: '100%', alignSelf: 'center', alignItems: 'center', paddingTop: 24, paddingBottom: 78, position: 'relative' },
   landingEmblem: { width: 106, height: 106, borderRadius: 53, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(215,168,62,0.035)', borderWidth: 1, borderColor: 'rgba(215,168,62,0.68)', marginBottom: 10, shadowColor: '#d7a83e', shadowOpacity: 0.28, shadowRadius: 25, shadowOffset: { width: 0, height: 0 }, elevation: 8 },
-  landingEmblemText: { color: '#ffe7a1', fontSize: 60, fontWeight: '400', fontFamily: 'Noto Sans Gurmukhi, Segoe UI Symbol, serif' },
-  landingEyebrow: { color: '#9b9eb3', fontSize: 13, fontWeight: '500', letterSpacing: 1, textAlign: 'center', fontFamily: 'Trebuchet MS, Segoe UI, sans-serif' },
+  landingEmblemText: { color: '#ffe7a1', fontSize: 60, fontWeight: '400', fontFamily: 'Manrope_700Bold' },
+  landingEyebrow: { color: '#9b9eb3', fontSize: 13, fontWeight: '500', letterSpacing: 1, textAlign: 'center', fontFamily: 'Manrope_400Regular' },
   landingTitle: { color: '#ffffff', fontSize: 64, lineHeight: 74, fontWeight: '700', letterSpacing: 0, textAlign: 'center', marginTop: 15, fontFamily: 'Trebuchet MS, Segoe UI, sans-serif' },
   landingTitleGold: { color: '#ffe7a1', textShadowColor: 'rgba(215,168,62,0.26)', textShadowRadius: 18 },
   landingSubtitle: { color: '#aeb4c8', fontSize: 19, lineHeight: 30, textAlign: 'center', maxWidth: 700, marginTop: 25, fontFamily: 'Trebuchet MS, Segoe UI, sans-serif' },
