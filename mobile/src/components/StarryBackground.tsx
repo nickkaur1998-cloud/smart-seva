@@ -252,8 +252,8 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     width: '100%',
-    height: '48%',
-    opacity: 0.72,
+    height: '37%',
+    opacity: 0.78,
   },
   photoCredit: {
     position: 'absolute',
