@@ -576,7 +576,7 @@ function RenderNode({
         tag === 'h2' && styles.sectionHeading,
         context.compact && tag === 'h1' && styles.headingCompact,
         context.compact && tag === 'h2' && styles.subheadingCompact,
-        { fontFamily: 'Manrope_400Regular',
+        { fontFamily: 'Manrope_700Bold',
     fontSize: (tag === 'h1' ? (context.compact ? 24 : 30) : tag === 'h2' ? (context.compact ? 19 : 21) : 16) * context.fontScale },
       ]}>
         {childNodes}
@@ -603,7 +603,7 @@ function RenderNode({
         classes.has('dashboard-blessing') && styles.dashboardBlessing,
         classes.has('stat') && styles.stat,
         classes.has('small') && styles.smallText,
-        { fontFamily: 'Manrope_400Regular',
+        { fontFamily: classes.has('dashboard-action-label') || classes.has('stat') || classes.has('dashboard-brand-title') || classes.has('dashboard-greeting-kicker') ? 'Manrope_700Bold' : 'Manrope_400Regular',
     fontSize: (tag === 'small' ? 12 : classes.has('stat') ? (context.compact ? 26 : 32) : 14) * context.fontScale },
       ]}>
         {childNodes}
@@ -995,7 +995,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
   },
   dashboardBrandTitle: {
-    fontFamily: 'Manrope_400Regular',
+    fontFamily: 'Manrope_700Bold',
     color: '#f5c66b',
     fontSize: 29,
     fontWeight: '800',
@@ -1021,7 +1021,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
   },
   dashboardGreetingKicker: {
-    fontFamily: 'Manrope_400Regular',
+    fontFamily: 'Manrope_700Bold',
     color: '#f4c86b',
     fontSize: 21,
     fontWeight: '600',
@@ -1079,12 +1079,13 @@ const styles = StyleSheet.create({
     textShadowRadius: 3,
   },
   dashboardActionLabel: {
-    fontFamily: 'Manrope_400Regular',
+    fontFamily: 'Manrope_700Bold',
     color: '#fbfaf7',
     fontSize: 17,
     fontWeight: '700',
     flex: 1,
     letterSpacing: 0.1,
+    marginBottom: 6,
   },
   dashboardActionArrow: {
     fontFamily: 'Manrope_400Regular',
@@ -1233,7 +1234,7 @@ const styles = StyleSheet.create({
     padding: 15,
   },
   heading: {
-    fontFamily: 'Manrope_400Regular',
+    fontFamily: 'Manrope_700Bold',
     color: '#fffaf0',
     fontSize: 29,
     fontWeight: '800',
@@ -1242,7 +1243,7 @@ const styles = StyleSheet.create({
     lineHeight: 36,
   },
   subheading: {
-    fontFamily: 'Manrope_400Regular',
+    fontFamily: 'Manrope_700Bold',
     color: '#f2d18b',
     fontSize: 17,
     fontWeight: '700',
@@ -1292,6 +1293,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 22,
     letterSpacing: 0.08,
+    marginTop: 4,
     marginBottom: 6,
   },
   muted: {
