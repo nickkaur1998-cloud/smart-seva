@@ -489,7 +489,8 @@ function RenderNode({
 }) {
   if (typeof node === 'string') {
     return (
-      <Text style={[styles.body, { fontSize: 14 * context.fontScale }]}>
+      <Text style={[styles.body, { fontFamily: 'Manrope_400Regular',
+    fontSize: 14 * context.fontScale }]}>
         {removeEmoji(translateText(node, context.translated))}
       </Text>
     );
@@ -524,14 +525,16 @@ function RenderNode({
   if (tag === 'button') {
     if ((attrs.type || 'submit').toLowerCase() === 'button') {
       return (
-        <Text style={[styles.muted, { fontSize: 13 * context.fontScale }]}>
+        <Text style={[styles.muted, { fontFamily: 'Manrope_400Regular',
+    fontSize: 13 * context.fontScale }]}>
           {translateText(children.map((child) => flattenText(child)).join(''), context.translated)}
         </Text>
       );
     }
     return (
       <Pressable onPress={context.submit} style={({ pressed }) => [styles.button, pressed && styles.pressed]}>
-        <Text style={[styles.buttonText, { fontSize: 13 * context.fontScale }]}>
+        <Text style={[styles.buttonText, { fontFamily: 'Manrope_400Regular',
+    fontSize: 13 * context.fontScale }]}>
           {translateText(children.map((child) => flattenText(child)).join('').trim() || 'Submit', context.translated)}
         </Text>
       </Pressable>
@@ -560,7 +563,8 @@ function RenderNode({
       );
     }
     return (
-      <Text onPress={activate} style={[styles.link, { fontSize: 14 * context.fontScale }]}>
+      <Text onPress={activate} style={[styles.link, { fontFamily: 'Manrope_400Regular',
+    fontSize: 14 * context.fontScale }]}>
         {translateText(children.map((child) => flattenText(child)).join(''), context.translated)}
       </Text>
     );
@@ -572,14 +576,16 @@ function RenderNode({
         tag === 'h2' && styles.sectionHeading,
         context.compact && tag === 'h1' && styles.headingCompact,
         context.compact && tag === 'h2' && styles.subheadingCompact,
-        { fontSize: (tag === 'h1' ? (context.compact ? 24 : 30) : tag === 'h2' ? (context.compact ? 19 : 21) : 16) * context.fontScale },
+        { fontFamily: 'Manrope_400Regular',
+    fontSize: (tag === 'h1' ? (context.compact ? 24 : 30) : tag === 'h2' ? (context.compact ? 19 : 21) : 16) * context.fontScale },
       ]}>
         {childNodes}
       </Text>
     );
   }
   if (tag === 'li') {
-    return <View style={styles.listItemText}><Text style={[styles.body, { fontSize: 14 * context.fontScale }]}>•  {childNodes}</Text></View>;
+    return <View style={styles.listItemText}><Text style={[styles.body, { fontFamily: 'Manrope_400Regular',
+    fontSize: 14 * context.fontScale }]}>•  {childNodes}</Text></View>;
   }
   if (['p', 'span', 'strong', 'em', 'small', 'code'].includes(tag)) {
     return (
@@ -597,7 +603,8 @@ function RenderNode({
         classes.has('dashboard-blessing') && styles.dashboardBlessing,
         classes.has('stat') && styles.stat,
         classes.has('small') && styles.smallText,
-        { fontSize: (tag === 'small' ? 12 : classes.has('stat') ? (context.compact ? 26 : 32) : 14) * context.fontScale },
+        { fontFamily: 'Manrope_400Regular',
+    fontSize: (tag === 'small' ? 12 : classes.has('stat') ? (context.compact ? 26 : 32) : 14) * context.fontScale },
       ]}>
         {childNodes}
       </Text>
@@ -606,7 +613,8 @@ function RenderNode({
   if (classes.has('stat') || classes.has('eyebrow') || classes.has('small')) {
     return <Text style={[
       classes.has('stat') ? styles.stat : classes.has('eyebrow') ? styles.eyebrow : styles.smallText,
-      { fontSize: (classes.has('stat') ? (context.compact ? 26 : 32) : 11) * context.fontScale },
+      { fontFamily: 'Manrope_400Regular',
+    fontSize: (classes.has('stat') ? (context.compact ? 26 : 32) : 11) * context.fontScale },
     ]}>{childNodes}</Text>;
   }
   if (tag === 'label') {
@@ -629,7 +637,8 @@ function RenderNode({
   if (tag === 'th') {
     return (
       <View style={[styles.tableCell, styles.tableHeaderCell]}>
-        <Text style={[styles.tableHeaderText, { fontSize: 12 * context.fontScale }]}>
+        <Text style={[styles.tableHeaderText, { fontFamily: 'Manrope_400Regular',
+    fontSize: 12 * context.fontScale }]}>
           {children.map((child) => flattenText(child)).join('').trim()}
         </Text>
       </View>
@@ -811,7 +820,8 @@ function FieldInput({
         }}
         style={styles.choice}
       >
-        <Text style={[styles.body, { fontSize: 14 * context.fontScale }]}>
+        <Text style={[styles.body, { fontFamily: 'Manrope_400Regular',
+    fontSize: 14 * context.fontScale }]}>
           {checked ? '☑' : '☐'} {translateText(attrs.placeholder || choice, context.translated)}
         </Text>
       </Pressable>
@@ -826,7 +836,8 @@ function FieldInput({
       placeholder={attrs.placeholder || name.replace(/_/g, ' ')}
       placeholderTextColor="#9fa8bd"
       secureTextEntry={type === 'password'}
-      style={[styles.input, { fontSize: 15 * context.fontScale }, multiline && styles.multiline]}
+      style={[styles.input, { fontFamily: 'Manrope_400Regular',
+    fontSize: 15 * context.fontScale }, multiline && styles.multiline]}
       value={value}
     />
   );
@@ -858,7 +869,8 @@ function SelectInput({
             onPress={() => context.setField(attrs.name as string, value)}
             style={[styles.choice, selected && styles.selectedChoice]}
           >
-            <Text style={[styles.body, { fontSize: 14 * context.fontScale }]}>
+            <Text style={[styles.body, { fontFamily: 'Manrope_400Regular',
+    fontSize: 14 * context.fontScale }]}>
               {translateText(option.children.map((child) => flattenText(child)).join(''), context.translated)}
             </Text>
           </Pressable>
@@ -951,11 +963,13 @@ const styles = StyleSheet.create({
   },
   expandableTriggerText: {
     color: '#ffe7a1',
+    fontFamily: 'Manrope_400Regular',
     fontSize: 13,
     fontWeight: '800',
   },
   expandableChevron: {
     color: '#ffe7a1',
+    fontFamily: 'Manrope_400Regular',
     fontSize: 20,
     fontWeight: '700',
     marginLeft: 10,
@@ -982,6 +996,7 @@ const styles = StyleSheet.create({
   },
   dashboardBrandTitle: {
     color: '#f5c66b',
+    fontFamily: 'Manrope_400Regular',
     fontSize: 29,
     fontWeight: '800',
     letterSpacing: 0.3,
@@ -991,6 +1006,7 @@ const styles = StyleSheet.create({
   },
   dashboardBrandMark: {
     color: '#f7d27f',
+    fontFamily: 'Manrope_400Regular',
     fontSize: 62,
     lineHeight: 70,
     fontWeight: '700',
@@ -1006,6 +1022,7 @@ const styles = StyleSheet.create({
   },
   dashboardGreetingKicker: {
     color: '#f4c86b',
+    fontFamily: 'Manrope_400Regular',
     fontSize: 21,
     fontWeight: '600',
     marginBottom: 4,
@@ -1014,6 +1031,7 @@ const styles = StyleSheet.create({
   },
   dashboardBlessing: {
     color: '#f2c96e',
+    fontFamily: 'Manrope_400Regular',
     fontSize: 15,
     fontWeight: '600',
     marginTop: 9,
@@ -1051,6 +1069,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     paddingHorizontal: 14,
     paddingVertical: 10,
+    fontFamily: 'Manrope_400Regular',
     fontSize: 32,
     lineHeight: 43,
     marginRight: 17,
@@ -1061,6 +1080,7 @@ const styles = StyleSheet.create({
   },
   dashboardActionLabel: {
     color: '#fbfaf7',
+    fontFamily: 'Manrope_400Regular',
     fontSize: 17,
     fontWeight: '700',
     flex: 1,
@@ -1068,6 +1088,7 @@ const styles = StyleSheet.create({
   },
   dashboardActionArrow: {
     color: '#f6cc74',
+    fontFamily: 'Manrope_400Regular',
     fontSize: 32,
     paddingHorizontal: 5,
     textShadowColor: 'rgba(255,215,125,0.18)',
@@ -1213,6 +1234,7 @@ const styles = StyleSheet.create({
   },
   heading: {
     color: '#fffaf0',
+    fontFamily: 'Manrope_400Regular',
     fontSize: 29,
     fontWeight: '800',
     letterSpacing: -0.45,
@@ -1221,6 +1243,7 @@ const styles = StyleSheet.create({
   },
   subheading: {
     color: '#f2d18b',
+    fontFamily: 'Manrope_400Regular',
     fontSize: 17,
     fontWeight: '700',
     letterSpacing: 0.1,
@@ -1232,6 +1255,7 @@ const styles = StyleSheet.create({
   },
   eyebrow: {
     color: '#e2bd70',
+    fontFamily: 'Manrope_400Regular',
     fontSize: 10,
     fontWeight: '800',
     letterSpacing: 1.45,
@@ -1239,6 +1263,7 @@ const styles = StyleSheet.create({
   },
   stat: {
     color: '#ffe7a1',
+    fontFamily: 'Manrope_400Regular',
     fontSize: 32,
     fontWeight: '800',
     lineHeight: 40,
@@ -1246,6 +1271,7 @@ const styles = StyleSheet.create({
   },
   smallText: {
     color: '#9eabc4',
+    fontFamily: 'Manrope_400Regular',
     fontSize: 11,
     fontWeight: '700',
     letterSpacing: 0.8,
@@ -1260,6 +1286,7 @@ const styles = StyleSheet.create({
   },
   body: {
     color: '#e5eaf3',
+    fontFamily: 'Manrope_400Regular',
     fontSize: 14,
     lineHeight: 22,
     letterSpacing: 0.08,
@@ -1267,11 +1294,13 @@ const styles = StyleSheet.create({
   },
   muted: {
     color: '#aebbd0',
+    fontFamily: 'Manrope_400Regular',
     fontSize: 13,
     lineHeight: 20,
   },
   link: {
     color: '#ffe7a1',
+    fontFamily: 'Manrope_400Regular',
     fontSize: 14,
     fontWeight: '800',
     paddingVertical: 5,
@@ -1286,6 +1315,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: 12,
     color: '#f8fafc',
+    fontFamily: 'Manrope_400Regular',
     fontSize: 15,
     minHeight: 47,
     marginTop: 5,
@@ -1316,6 +1346,7 @@ const styles = StyleSheet.create({
   },
   buttonText: {
     color: '#111827',
+    fontFamily: 'Manrope_400Regular',
     fontSize: 13,
     fontWeight: '800',
     letterSpacing: 0.2,
