@@ -61,7 +61,7 @@ export function StarryBackground({ templeBackdrop = false }: { templeBackdrop?: 
         />
       ) : null}
       <LinearGradient
-        colors={templeBackdrop ? ['rgba(3,10,29,0.36)', 'rgba(8,15,36,0.68)', '#030611'] : ['#030a1d', '#080f24', '#030611']}
+        colors={templeBackdrop ? ['rgba(3,10,29,0.20)', 'rgba(8,15,36,0.43)', '#071326', '#030611'] : ['#030a1d', '#080f24', '#030611']}
         end={{ x: 0.9, y: 1 }}
         start={{ x: 0.1, y: 0 }}
         style={StyleSheet.absoluteFill}
@@ -255,10 +255,13 @@ function ShootingStar({
 
 const styles = StyleSheet.create({
   templePhoto: {
-    ...StyleSheet.absoluteFillObject,
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
     width: '100%',
-    height: '100%',
-    opacity: 0.58,
+    height: '61%',
+    opacity: 0.66,
   },
   photoCredit: {
     position: 'absolute',
