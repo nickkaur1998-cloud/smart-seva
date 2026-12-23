@@ -67,6 +67,22 @@ export function StarryBackground({ templeBackdrop = false }: { templeBackdrop?: 
         style={StyleSheet.absoluteFill}
       />
       {templeBackdrop ? (
+        <>
+          <Image
+            source={{ uri: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/Golden_Temple_%28Harmandir_Sahib%29_at_night%2C_Amritsar%2C_Punjab%2C_India_%282017%29_1.jpg/1280px-Golden_Temple_%28Harmandir_Sahib%29_at_night%2C_Amritsar%2C_Punjab%2C_India_%282017%29_1.jpg' }}
+            resizeMode="cover"
+            style={styles.templeFooterPhoto}
+          />
+          <LinearGradient
+            colors={['rgba(7,19,38,0.02)', 'rgba(7,19,38,0.30)', 'rgba(7,19,38,0.70)']}
+            locations={[0, 0.48, 1]}
+            start={{ x: 0.5, y: 0 }}
+            end={{ x: 0.5, y: 1 }}
+            style={styles.templeFooterShade}
+          />
+        </>
+      ) : null}
+      {templeBackdrop ? (
         <Text style={styles.photoCredit}>Photo: Manpreet Singh Dhillon · Wikimedia Commons · CC BY-SA 4.0 · creativecommons.org/licenses/by-sa/4.0</Text>
       ) : null}
       
@@ -254,6 +270,23 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '37%',
     opacity: 0.78,
+  },
+  templeFooterPhoto: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    width: '100%',
+    height: '27%',
+    opacity: 0.62,
+  },
+  templeFooterShade: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    width: '100%',
+    height: '27%',
   },
   photoCredit: {
     position: 'absolute',
