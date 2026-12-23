@@ -305,7 +305,7 @@ function SmartSevaApp() {
   if (!session && !showAuthPage) {
     return (
       <SafeAreaView style={styles.safeArea}>
-        <StarryBackground />
+        <StarryBackground templeBackdrop />
         <StatusBar style="light" />
         <ScrollView contentContainerStyle={styles.landingScroll} showsVerticalScrollIndicator={false}>
           <View style={styles.landingHero}>
@@ -346,7 +346,7 @@ function SmartSevaApp() {
   if (!session) {
     return (
       <SafeAreaView style={styles.safeArea}>
-        <StarryBackground />
+        <StarryBackground templeBackdrop />
         <StatusBar style="light" />
         <KeyboardAvoidingView
           style={styles.loginPage}
